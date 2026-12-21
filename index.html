@@ -8,7 +8,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.2/babel.min.js"></script>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.344.0/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
 <style>
 :root {
   --bg: #ffffff;
@@ -286,7 +286,7 @@ function useSync() { return React.useContext(SyncContext); }
 function Icon({ name, size = 18, className = '' }) {
   const ref = useRef(null);
   useEffect(() => {
-    if (ref.current && lucide.icons[name]) {
+    if (ref.current && typeof lucide !== 'undefined' && lucide.icons && lucide.icons[name]) {
       const [tag, attrs, children] = lucide.icons[name];
       ref.current.innerHTML = '';
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
