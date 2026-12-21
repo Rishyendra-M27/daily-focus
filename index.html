@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Focus</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.2/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.344.0/umd/lucide.min.js"></script>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-secondary: #f9fafb;
+  --border: #e5e7eb;
+  --text: #111827;
+  --text-secondary: #6b7280;
+  --accent: #2563eb;
+  --accent-light: #dbeafe;
+  --success: #16a34a;
+  --success-light: #dcfce7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --accent: #3b82f6;
+    --accent-light: #1e3a5f;
+    --success: #22c55e;
+    --success-light: #14532d;
+    --danger: #ef4444;
+    --danger-light: #450a0a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f172a;
+  --bg-secondary: #1e293b;
+  --border: #334155;
+  --text: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent: #3b82f6;
+  --accent-light: #1e3a5f;
+  --success: #22c55e;
+  --success-light: #14532d;
+  --danger: #ef4444;
+  --danger-light: #450a0a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--accent-light); }
+input, textarea, select, button { font-family: inherit; }
+
+.task-item { cursor: grab; }
+.task-item.dragging { opacity: 0.4; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.15s ease-out; }
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.sync-pulse { animation: pulse 1.5s ease-in-out infinite; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-type="module">
+
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+// --- Supabase Config ---
+const SUPABASE_URL = 'https://cwgjrrdvcyttgduomdrp.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3Z2pycmR2Y3l0dGdkdW9tZHJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjMwODAsImV4cCI6MjExMzQzOTA4MH0.Ohppy8Ha6fWjoQLMbqbFjDJ0q4-5xKuabRQ2yQoOMTU';
+const API_BASE = `${SUPABASE_URL}/rest/v1/daily_focus`;
+const HEADERS = {
+  'apikey': SUPABASE_ANON_KEY,
+  'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+  'Content-Type': 'application/json',
+  'Prefer': 'return=representation'
+};
+
+// --- Supabase Storage Layer ---
+const db = {
+  async fetchAll() {
+    try {
+      const res = await fetch(`${API_BASE}?select=*&order=date_key.desc`, { headers: HEADERS });
+      if (!res.ok) throw new Error(res.statusText);
+      const rows = await res.json();
+      const data = {};
+      for (const row of rows) {
+        data[row.date_key] = {
+          goal: row.goal,
+          focusSeconds: row.focus_seconds,
+          tasks: row.tasks || [],
+          sessions: row.sessions || []
+        };
+      }
+      return data;
+    } catch (e) {
+      console.error('Supabase fetch failed:', e);
+      return null;
+    }
+  },
+
+  async upsertDay(dateKey, dayData) {
+    try {
+      const res = await fetch(`${API_BASE}?on_conflict=date_key`, {
+        method: 'POST',
+        headers: { ...HEADERS, 'Prefer': 'return=representation,resolution=merge-duplicates' },
+        body: JSON.stringify({
+          date_key: dateKey,
+          goal: dayData.goal,
+          focus_seconds: dayData.focusSeconds,
+          tasks: dayData.tasks || [],
+          sessions: dayData.sessions || [],
+          updated_at: new Date().toISOString()
+        })
+      });
+      return res.ok;
+    } catch (e) {
+      console.error('Supabase upsert failed:', e);
+      return false;
+    }
+  },
+
+  async fetchDay(dateKey) {
+    try {
+      const res = await fetch(`${API_BASE}?date_key=eq.${dateKey}&limit=1`, { headers: HEADERS });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      if (rows.length === 0) return null;
+      const row = rows[0];
+      return {
+        goal: row.goal,
+        focusSeconds: row.focus_seconds,
+        tasks: row.tasks || [],
+        sessions: row.sessions || []
+      };
+    } catch { return null; }
+  }
+};
+
+// --- Local Cache (fast reads, Supabase is source of truth) ---
+const CACHE_KEY = 'daily_focus_cache';
+
+function getCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch { return {}; }
+}
+
+function setCache(data) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch {}
+}
+
+function getCacheDay(dateKey) {
+  const cache = getCache();
+  return cache[dateKey] || null;
+}
+
+function setCacheDay(dateKey, dayData) {
+  const cache = getCache();
+  cache[dateKey] = dayData;
+  setCache(cache);
+}
+
+// Timer state (always local — ephemeral)
+const TIMER_KEY = 'daily_focus_timer';
+function loadTimerState() { try { return JSON.parse(localStorage.getItem(TIMER_KEY)); } catch { return null; } }
+function saveTimerState(s) { try { localStorage.setItem(TIMER_KEY, JSON.stringify(s)); } catch {} }
+function clearTimerState() { try { localStorage.removeItem(TIMER_KEY); } catch {} }
+
+// --- Utility ---
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDate(key) {
+  const [y,m,d] = key.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[parseInt(m)-1]} ${parseInt(d)}, ${y}`;
+}
+
+function formatTime(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function hoursFromSeconds(s) { return Math.round((s / 3600) * 100) / 100; }
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+function getWeekDates(refDate) {
+  const d = new Date(refDate + 'T00:00:00');
+  const day = d.getDay();
+  const mon = new Date(d);
+  mon.setDate(d.getDate() - ((day + 6) % 7));
+  const dates = [];
+  for (let i = 0; i < 7; i++) {
+    const dd = new Date(mon);
+    dd.setDate(mon.getDate() + i);
+    dates.push(`${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,'0')}-${String(dd.getDate()).padStart(2,'0')}`);
+  }
+  return dates;
+}
+
+// --- Sync Context ---
+const SyncContext = React.createContext({ allData: {}, syncStatus: 'loading' });
+
+function SyncProvider({ children }) {
+  const [allData, setAllData] = useState(() => getCache());
+  const [syncStatus, setSyncStatus] = useState('loading'); // loading | synced | offline | syncing
+  const pendingRef = useRef([]);
+  const flushTimer = useRef(null);
+
+  useEffect(() => {
+    (async () => {
+      const remote = await db.fetchAll();
+      if (remote) {
+        setAllData(remote);
+        setCache(remote);
+        setSyncStatus('synced');
+      } else {
+        setSyncStatus('offline');
+      }
+    })();
+  }, []);
+
+  const updateDay = useCallback(async (dateKey, dayData) => {
+    setAllData(prev => {
+      const next = { ...prev, [dateKey]: dayData };
+      setCache(next);
+      return next;
+    });
+
+    setSyncStatus('syncing');
+    const ok = await db.upsertDay(dateKey, dayData);
+    setSyncStatus(ok ? 'synced' : 'offline');
+  }, []);
+
+  const refreshAll = useCallback(async () => {
+    setSyncStatus('syncing');
+    const remote = await db.fetchAll();
+    if (remote) {
+      setAllData(remote);
+      setCache(remote);
+      setSyncStatus('synced');
+      return remote;
+    }
+    setSyncStatus('offline');
+    return null;
+  }, []);
+
+  return (
+    <SyncContext.Provider value={{ allData, syncStatus, updateDay, refreshAll }}>
+      {children}
+    </SyncContext.Provider>
+  );
+}
+
+function useSync() { return React.useContext(SyncContext); }
+
+// --- Icons ---
+function Icon({ name, size = 18, className = '' }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (ref.current && lucide.icons[name]) {
+      const [tag, attrs, children] = lucide.icons[name];
+      ref.current.innerHTML = '';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      Object.entries({ ...attrs, width: size, height: size, stroke: 'currentColor', fill: 'none', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }).forEach(([k,v]) => svg.setAttribute(k, String(v)));
+      children.forEach(([ctag, cattrs]) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', ctag);
+        Object.entries(cattrs).forEach(([k,v]) => el.setAttribute(k, String(v)));
+        svg.appendChild(el);
+      });
+      ref.current.appendChild(svg);
+    }
+  }, [name, size]);
+  return <span ref={ref} className={`inline-flex items-center ${className}`} />;
+}
+
+// --- Sync Status Badge ---
+function SyncBadge() {
+  const { syncStatus } = useSync();
+  const colors = {
+    loading: 'var(--text-secondary)',
+    syncing: 'var(--accent)',
+    synced: 'var(--success)',
+    offline: 'var(--danger)'
+  };
+  const labels = {
+    loading: 'Loading...',
+    syncing: 'Syncing...',
+    synced: 'Synced',
+    offline: 'Offline'
+  };
+  const icons = {
+    loading: 'loader',
+    syncing: 'refresh-cw',
+    synced: 'cloud',
+    offline: 'cloud-off'
+  };
+
+  return (
+    <span
+      className={syncStatus === 'syncing' ? 'sync-pulse' : ''}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: colors[syncStatus] }}
+      title={labels[syncStatus]}
+    >
+      <Icon name={icons[syncStatus]} size={14} />
+      <span>{labels[syncStatus]}</span>
+    </span>
+  );
+}
+
+// --- Components ---
+
+function GoalBar({ goal, focusSeconds, onGoalChange }) {
+  const hours = hoursFromSeconds(focusSeconds);
+  const remaining = Math.max(0, goal - hours);
+  const pct = Math.min(100, (hours / goal) * 100);
+  const achieved = hours >= goal;
+
+  return (
+    <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 12, padding: '20px 24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <div>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 2 }}>Daily Focus Goal</div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+            <span style={{ fontSize: 32, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{hours.toFixed(1)}</span>
+            <span style={{ fontSize: 16, color: 'var(--text-secondary)' }}>/ {goal}h</span>
+          </div>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 4 }}>Target</div>
+          <select
+            value={goal}
+            onChange={e => onGoalChange(Number(e.target.value))}
+            style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px', fontSize: 14, color: 'var(--text)', cursor: 'pointer' }}
+          >
+            {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(h => (
+              <option key={h} value={h}>{h} hours</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div style={{ background: 'var(--border)', borderRadius: 6, height: 8, overflow: 'hidden' }}>
+        <div style={{
+          width: `${pct}%`, height: '100%', borderRadius: 6,
+          background: achieved ? 'var(--success)' : 'var(--accent)',
+          transition: 'width 0.3s ease'
+        }} />
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
+        <span>{achieved ? 'Goal achieved' : `${remaining.toFixed(1)}h remaining`}</span>
+        <span>{Math.round(pct)}%</span>
+      </div>
+    </div>
+  );
+}
+
+function FocusTimer({ onSessionComplete }) {
+  const [elapsed, setElapsed] = useState(0);
+  const [status, setStatus] = useState('idle');
+  const intervalRef = useRef(null);
+  const startTimeRef = useRef(null);
+  const accumulatedRef = useRef(0);
+
+  useEffect(() => {
+    const saved = loadTimerState();
+    if (saved && saved.date === todayKey()) {
+      accumulatedRef.current = saved.accumulated || 0;
+      if (saved.status === 'running' && saved.startTime) {
+        const now = Date.now();
+        accumulatedRef.current += Math.floor((now - saved.startTime) / 1000);
+        startTimeRef.current = now;
+        setElapsed(accumulatedRef.current);
+        setStatus('running');
+      } else if (saved.status === 'paused') {
+        setElapsed(accumulatedRef.current);
+        setStatus('paused');
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (status === 'running') {
+      startTimeRef.current = Date.now();
+      intervalRef.current = setInterval(() => {
+        setElapsed(accumulatedRef.current + Math.floor((Date.now() - startTimeRef.current) / 1000));
+      }, 200);
+      saveTimerState({ status: 'running', startTime: startTimeRef.current, accumulated: accumulatedRef.current, date: todayKey() });
+    } else {
+      clearInterval(intervalRef.current);
+      if (status === 'paused') saveTimerState({ status: 'paused', accumulated: accumulatedRef.current, date: todayKey() });
+    }
+    return () => clearInterval(intervalRef.current);
+  }, [status]);
+
+  function start() { accumulatedRef.current = 0; setElapsed(0); setStatus('running'); }
+  function pause() {
+    accumulatedRef.current += Math.floor((Date.now() - startTimeRef.current) / 1000);
+    setElapsed(accumulatedRef.current);
+    setStatus('paused');
+  }
+  function resume() { setStatus('running'); }
+  function stop() {
+    if (status === 'running') accumulatedRef.current += Math.floor((Date.now() - startTimeRef.current) / 1000);
+    if (accumulatedRef.current > 0) onSessionComplete(accumulatedRef.current);
+    accumulatedRef.current = 0; setElapsed(0); setStatus('idle'); clearTimerState();
+  }
+  function reset() {
+    accumulatedRef.current = 0; setElapsed(0);
+    if (status === 'running') {
+      startTimeRef.current = Date.now();
+      saveTimerState({ status: 'running', startTime: startTimeRef.current, accumulated: 0, date: todayKey() });
+    } else { setStatus('idle'); clearTimerState(); }
+  }
+
+  const btnBase = { border: '1px solid var(--border)', borderRadius: 8, padding: '8px 20px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, transition: 'all 0.15s' };
+
+  return (
+    <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 12, padding: '24px', textAlign: 'center' }}>
+      <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 8 }}>Focus Timer</div>
+      <div style={{ fontSize: 56, fontWeight: 700, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em', marginBottom: 20, color: status === 'running' ? 'var(--accent)' : status === 'paused' ? 'var(--text-secondary)' : 'var(--text)' }}>
+        {formatTime(elapsed)}
+      </div>
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+        {status === 'idle' && (
+          <button onClick={start} style={{ ...btnBase, background: 'var(--accent)', color: '#fff', borderColor: 'var(--accent)' }}>
+            <Icon name="play" size={16} /> Start
+          </button>
+        )}
+        {status === 'running' && (
+          <button onClick={pause} style={{ ...btnBase, background: 'var(--bg)', color: 'var(--text)' }}>
+            <Icon name="pause" size={16} /> Pause
+          </button>
+        )}
+        {status === 'paused' && (
+          <button onClick={resume} style={{ ...btnBase, background: 'var(--accent)', color: '#fff', borderColor: 'var(--accent)' }}>
+            <Icon name="play" size={16} /> Resume
+          </button>
+        )}
+        {status !== 'idle' && (
+          <>
+            <button onClick={stop} style={{ ...btnBase, background: 'var(--danger-light)', color: 'var(--danger)', borderColor: 'var(--danger)' }}>
+              <Icon name="square" size={16} /> Stop
+            </button>
+            <button onClick={reset} style={{ ...btnBase, background: 'var(--bg)', color: 'var(--text-secondary)' }}>
+              <Icon name="rotate-ccw" size={16} /> Reset
+            </button>
+          </>
+        )}
+      </div>
+      {status !== 'idle' && (
+        <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 12 }}>
+          {status === 'paused' ? 'Paused — time is not counting' : 'Focusing...'}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TaskList({ tasks, onUpdate }) {
+  const [pasteText, setPasteText] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [editText, setEditText] = useState('');
+  const [newTask, setNewTask] = useState('');
+  const dragItem = useRef(null);
+  const dragOverItem = useRef(null);
+
+  const completed = tasks.filter(t => t.done).length;
+  const pending = tasks.length - completed;
+
+  function addFromPaste() {
+    if (!pasteText.trim()) return;
+    const lines = pasteText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    onUpdate([...tasks, ...lines.map(line => ({ id: uid(), text: line, done: false }))]);
+    setPasteText('');
+  }
+
+  function addSingle() {
+    if (!newTask.trim()) return;
+    onUpdate([...tasks, { id: uid(), text: newTask.trim(), done: false }]);
+    setNewTask('');
+  }
+
+  function toggle(id) { onUpdate(tasks.map(t => t.id === id ? { ...t, done: !t.done } : t)); }
+  function remove(id) { onUpdate(tasks.filter(t => t.id !== id)); }
+  function startEdit(t) { setEditingId(t.id); setEditText(t.text); }
+  function saveEdit() {
+    if (editText.trim()) onUpdate(tasks.map(t => t.id === editingId ? { ...t, text: editText.trim() } : t));
+    setEditingId(null);
+  }
+
+  function handleDragStart(idx) { dragItem.current = idx; }
+  function handleDragOver(e, idx) { e.preventDefault(); dragOverItem.current = idx; }
+  function handleDrop() {
+    if (dragItem.current === null || dragOverItem.current === null) return;
+    const copy = [...tasks];
+    const [item] = copy.splice(dragItem.current, 1);
+    copy.splice(dragOverItem.current, 0, item);
+    onUpdate(copy);
+    dragItem.current = null;
+    dragOverItem.current = null;
+  }
+
+  return (
+    <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 12, padding: '20px 24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <div style={{ fontSize: 15, fontWeight: 600 }}>Tasks</div>
+        <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+          <span style={{ color: 'var(--success)' }}>{completed} done</span> · {pending} pending
+        </div>
+      </div>
+
+      <div style={{ marginBottom: 12 }}>
+        <textarea
+          value={pasteText}
+          onChange={e => setPasteText(e.target.value)}
+          placeholder="Paste your task list here — each line becomes a task..."
+          rows={4}
+          style={{ width: '100%', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px', fontSize: 14, color: 'var(--text)', resize: 'vertical', lineHeight: 1.6 }}
+        />
+        {pasteText.trim() && (
+          <button onClick={addFromPaste} style={{ marginTop: 8, background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 16px', fontSize: 13, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Icon name="list-plus" size={15} /> Add {pasteText.split('\n').filter(l => l.trim()).length} tasks
+          </button>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+        <input
+          value={newTask}
+          onChange={e => setNewTask(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && addSingle()}
+          placeholder="Add a task..."
+          style={{ flex: 1, background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 12px', fontSize: 14, color: 'var(--text)' }}
+        />
+        <button onClick={addSingle} style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 12px', fontSize: 13, cursor: 'pointer', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 4 }}>
+          <Icon name="plus" size={15} /> Add
+        </button>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {tasks.map((t, idx) => (
+          <div
+            key={t.id}
+            className="task-item fade-in"
+            draggable
+            onDragStart={() => handleDragStart(idx)}
+            onDragOver={e => handleDragOver(e, idx)}
+            onDrop={handleDrop}
+            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 6, transition: 'background 0.1s', background: 'transparent' }}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+          >
+            <span style={{ color: 'var(--text-secondary)', cursor: 'grab', flexShrink: 0, opacity: 0.4 }}>
+              <Icon name="grip-vertical" size={14} />
+            </span>
+            <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)}
+              style={{ width: 16, height: 16, cursor: 'pointer', accentColor: 'var(--accent)', flexShrink: 0 }} />
+            {editingId === t.id ? (
+              <input value={editText} onChange={e => setEditText(e.target.value)} onBlur={saveEdit}
+                onKeyDown={e => e.key === 'Enter' && saveEdit()} autoFocus
+                style={{ flex: 1, background: 'var(--bg)', border: '1px solid var(--accent)', borderRadius: 4, padding: '2px 6px', fontSize: 14, color: 'var(--text)' }} />
+            ) : (
+              <span onDoubleClick={() => startEdit(t)}
+                style={{ flex: 1, fontSize: 14, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-secondary)' : 'var(--text)', cursor: 'text', wordBreak: 'break-word' }}>
+                {t.text}
+              </span>
+            )}
+            <button onClick={() => startEdit(t)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: 2, opacity: 0.5, flexShrink: 0 }} title="Edit">
+              <Icon name="pencil" size={14} />
+            </button>
+            <button onClick={() => remove(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)', padding: 2, opacity: 0.5, flexShrink: 0 }} title="Delete">
+              <Icon name="x" size={14} />
+            </button>
+          </div>
+        ))}
+        {tasks.length === 0 && (
+          <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--text-secondary)', fontSize: 13 }}>
+            No tasks yet. Paste a list above or add one manually.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DailyHistory() {
+  const { allData } = useSync();
+  const [selectedDate, setSelectedDate] = useState('');
+  const availableDates = Object.keys(allData).sort().reverse();
+  const dayData = selectedDate ? allData[selectedDate] : null;
+
+  if (availableDates.length === 0) {
+    return (
+      <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 12, padding: '20px 24px' }}>
+        <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 12 }}>History</div>
+        <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>No history yet.</div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 12, padding: '20px 24px' }}>
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 12 }}>History</div>
+      <select value={selectedDate} onChange={e => setSelectedDate(e.target.value)}
+        style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 10px', fontSize: 14, color: 'var(--text)', marginBottom: 16, width: '100%' }}>
+        <option value="">Select a date...</option>
+        {availableDates.map(d => (
+          <option key={d} value={d}>{formatDate(d)}{d === todayKey() ? ' (today)' : ''}</option>
+        ))}
+      </select>
+
+      {dayData && selectedDate && (
+        <div className="fade-in">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 16 }}>
+            <div style={{ background: 'var(--bg)', borderRadius: 8, padding: '12px', textAlign: 'center' }}>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Goal</div>
+              <div style={{ fontSize: 20, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{dayData.goal}h</div>
+            </div>
+            <div style={{ background: 'var(--bg)', borderRadius: 8, padding: '12px', textAlign: 'center' }}>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Actual</div>
+              <div style={{ fontSize: 20, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{hoursFromSeconds(dayData.focusSeconds).toFixed(1)}h</div>
+            </div>
+            <div style={{ background: 'var(--bg)', borderRadius: 8, padding: '12px', textAlign: 'center' }}>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Status</div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: hoursFromSeconds(dayData.focusSeconds) >= dayData.goal ? 'var(--success)' : 'var(--danger)', marginTop: 2 }}>
+                {hoursFromSeconds(dayData.focusSeconds) >= dayData.goal ? 'Achieved' : 'Missed'}
+              </div>
+            </div>
+          </div>
+
+          {dayData.tasks && dayData.tasks.length > 0 && (
+            <div>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 8 }}>
+                Tasks: {dayData.tasks.filter(t=>t.done).length}/{dayData.tasks.length} completed
+              </div>
+              <div style={{ maxHeight: 200, overflowY: 'auto' }}>
+                {dayData.tasks.map((t, i) => (
+                  <div key={i} style={{ fontSize: 13, padding: '4px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ color: t.done ? 'var(--success)' : 'var(--text-secondary)' }}>{t.done ? '✓' : '○'}</span>
+                    <span style={{ textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-secondary)' : 'var(--text)' }}>{t.text}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {dayData.sessions && dayData.sessions.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>Focus sessions</div>
+              {dayData.sessions.map((s, i) => (
+                <div key={i} style={{ fontSize: 13, padding: '2px 0', fontVariantNumeric: 'tabular-nums' }}>
+                  Session {i+1}: {formatTime(s.duration)} ({hoursFromSeconds(s.duration).toFixed(2)}h)
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function WeeklyOverview() {
+  const today = todayKey();
+  const { allData } = useSync();
+  const [weekOffset, setWeekOffset] = useState(0);
+
+  const refDate = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + weekOffset * 7);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }, [weekOffset]);
+
+  const weekDates = getWeekDates(refDate);
+
+  const rows = weekDates.map(dateKey => {
+    const d = allData[dateKey] || { goal: 8, focusSeconds: 0, tasks: [] };
+    const actual = hoursFromSeconds(d.focusSeconds);
+    const achieved = actual >= d.goal;
+    const tasksCompleted = (d.tasks || []).filter(t => t.done).length;
+    const totalTasks = (d.tasks || []).length;
+    return { dateKey, goal: d.goal, actual, achieved, tasksCompleted, totalTasks, hasData: !!allData[dateKey] };
+  });
+
+  const totalHours = rows.reduce((s, r) => s + r.actual, 0);
+  const totalGoal = rows.reduce((s, r) => s + (r.hasData ? r.goal : 0), 0);
+  const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  return (
+    <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 12, padding: '20px 24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <div style={{ fontSize: 15, fontWeight: 600 }}>Weekly Overview</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button onClick={() => setWeekOffset(w => w - 1)} style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: 'var(--text-secondary)' }}>
+            <Icon name="chevron-left" size={14} />
+          </button>
+          <button onClick={() => setWeekOffset(0)} style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px', fontSize: 12, cursor: 'pointer', color: 'var(--text-secondary)' }}>This week</button>
+          <button onClick={() => setWeekOffset(w => w + 1)} style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', color: 'var(--text-secondary)' }}>
+            <Icon name="chevron-right" size={14} />
+          </button>
+        </div>
+      </div>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+          <thead>
+            <tr style={{ borderBottom: '1px solid var(--border)' }}>
+              <th style={{ textAlign: 'left', padding: '8px 6px', color: 'var(--text-secondary)', fontWeight: 500 }}>Date</th>
+              <th style={{ textAlign: 'center', padding: '8px 6px', color: 'var(--text-secondary)', fontWeight: 500 }}>Goal</th>
+              <th style={{ textAlign: 'center', padding: '8px 6px', color: 'var(--text-secondary)', fontWeight: 500 }}>Actual</th>
+              <th style={{ textAlign: 'center', padding: '8px 6px', color: 'var(--text-secondary)', fontWeight: 500 }}>Status</th>
+              <th style={{ textAlign: 'center', padding: '8px 6px', color: 'var(--text-secondary)', fontWeight: 500 }}>Tasks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.dateKey} style={{ borderBottom: '1px solid var(--border)', opacity: r.hasData ? 1 : 0.4 }}>
+                <td style={{ padding: '8px 6px', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ fontWeight: r.dateKey === today ? 600 : 400 }}>{dayNames[i]} {r.dateKey.split('-')[2]}</span>
+                  {r.dateKey === today && <span style={{ fontSize: 11, color: 'var(--accent)', marginLeft: 6 }}>today</span>}
+                </td>
+                <td style={{ textAlign: 'center', padding: '8px 6px', fontVariantNumeric: 'tabular-nums' }}>{r.hasData ? r.goal + 'h' : '—'}</td>
+                <td style={{ textAlign: 'center', padding: '8px 6px', fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>{r.hasData ? r.actual.toFixed(1) + 'h' : '—'}</td>
+                <td style={{ textAlign: 'center', padding: '8px 6px' }}>
+                  {r.hasData ? <span style={{ color: r.achieved ? 'var(--success)' : 'var(--danger)', fontWeight: 500 }}>{r.achieved ? '✓' : '✗'}</span> : '—'}
+                </td>
+                <td style={{ textAlign: 'center', padding: '8px 6px', fontVariantNumeric: 'tabular-nums' }}>
+                  {r.hasData && r.totalTasks > 0 ? `${r.tasksCompleted}/${r.totalTasks}` : '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr style={{ fontWeight: 600 }}>
+              <td style={{ padding: '10px 6px' }}>Total</td>
+              <td style={{ textAlign: 'center', padding: '10px 6px', fontVariantNumeric: 'tabular-nums' }}>{totalGoal}h</td>
+              <td style={{ textAlign: 'center', padding: '10px 6px', fontVariantNumeric: 'tabular-nums' }}>{totalHours.toFixed(1)}h</td>
+              <td colSpan={2} />
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function DataManager() {
+  const { allData, refreshAll } = useSync();
+  const fileRef = useRef(null);
+
+  function exportData() {
+    const json = JSON.stringify(allData, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `daily-focus-backup-${todayKey()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  async function importData(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (typeof data === 'object' && data !== null) {
+          for (const [dateKey, dayData] of Object.entries(data)) {
+            await db.upsertDay(dateKey, dayData);
+          }
+          await refreshAll();
+        }
+      } catch {}
+    };
+    reader.readAsText(file);
+  }
+
+  return (
+    <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 12, padding: '16px 24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ fontSize: 15, fontWeight: 600 }}>Data</div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button onClick={exportData} style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 14px', fontSize: 13, cursor: 'pointer', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Icon name="download" size={14} /> Export JSON
+          </button>
+          <button onClick={() => fileRef.current?.click()} style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 14px', fontSize: 13, cursor: 'pointer', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Icon name="upload" size={14} /> Import JSON
+          </button>
+          <input ref={fileRef} type="file" accept=".json" onChange={importData} style={{ display: 'none' }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// --- Main App ---
+function App() {
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('df_theme') || 'system'; } catch { return 'system'; }
+  });
+  const { allData, updateDay } = useSync();
+  const today = todayKey();
+  const dayData = allData[today] || { goal: 8, focusSeconds: 0, tasks: [], sessions: [] };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (todayKey() !== today) window.location.reload();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [today]);
+
+  useEffect(() => {
+    if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
+    try { localStorage.setItem('df_theme', theme); } catch {}
+  }, [theme]);
+
+  function handleGoalChange(newGoal) { updateDay(today, { ...dayData, goal: newGoal }); }
+
+  function handleSessionComplete(seconds) {
+    const session = { duration: seconds, timestamp: Date.now() };
+    updateDay(today, {
+      ...dayData,
+      focusSeconds: dayData.focusSeconds + seconds,
+      sessions: [...(dayData.sessions || []), session]
+    });
+  }
+
+  function handleTasksUpdate(tasks) { updateDay(today, { ...dayData, tasks }); }
+
+  const themeBtn = { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: 4 };
+
+  return (
+    <div style={{ minHeight: '100%', background: 'var(--bg)' }}>
+      <div style={{ borderBottom: '1px solid var(--border)', padding: '12px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, background: 'var(--bg)', zIndex: 10 }}>
+        <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.01em' }}>Daily Focus</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <SyncBadge />
+          <button onClick={() => setTheme(theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark')} style={themeBtn} title={`Theme: ${theme}`}>
+            <Icon name={theme === 'dark' ? 'moon' : theme === 'light' ? 'sun' : 'monitor'} size={18} />
+          </button>
+        </div>
+      </div>
+      <div style={{ maxWidth: 720, margin: '0 auto', padding: '24px 16px 64px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <GoalBar goal={dayData.goal} focusSeconds={dayData.focusSeconds} onGoalChange={handleGoalChange} />
+          <FocusTimer onSessionComplete={handleSessionComplete} />
+          <TaskList tasks={dayData.tasks || []} onUpdate={handleTasksUpdate} />
+          <WeeklyOverview />
+          <DailyHistory />
+          <DataManager />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <SyncProvider><App /></SyncProvider>
+);
+</script>
+</body>
+</html>
