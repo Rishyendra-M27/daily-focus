@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daily Focus</title>
+<title>Daily Focus — Malathi B</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -196,6 +196,8 @@ function Header({theme,setTheme}){
   const {status}=useSync();
   const today=new Date();
   const dateStr=today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const hour=today.getHours();
+  const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   const sc={synced:{icon:'cloud',color:'var(--green)',t:'Synced'},syncing:{icon:'refresh-cw',color:'var(--indigo)',t:'Syncing'},offline:{icon:'cloud-off',color:'var(--red)',t:'Offline'},loading:{icon:'loader',color:'var(--text-tertiary)',t:'Loading'}};
   const s=sc[status];
   return(
@@ -205,7 +207,7 @@ function Header({theme,setTheme}){
           <I name="target" size={16} color="#fff"/>
         </div>
         <div>
-          <div style={{fontSize:15,fontWeight:700,color:'var(--text)',lineHeight:1.2}}>Daily Focus</div>
+          <div style={{fontSize:15,fontWeight:700,color:'var(--text)',lineHeight:1.2}}>{greeting}, Malathi</div>
           <div style={{fontSize:11,color:'var(--text-tertiary)',lineHeight:1.2}}>{dateStr}</div>
         </div>
       </div>
@@ -684,6 +686,14 @@ function App(){
 
         {/* Data */}
         <DataSection/>
+
+        {/* Footer */}
+        <div style={{textAlign:'center',paddingTop:32,paddingBottom:8}}>
+          <div style={{fontSize:11,color:'var(--text-tertiary)',letterSpacing:'0.02em'}}>
+            <I name="heart" size={10} color="var(--indigo)" style={{marginRight:4,opacity:0.6}}/>
+            Made for <span style={{fontWeight:600,color:'var(--text-secondary)'}}>Malathi B</span>
+          </div>
+        </div>
       </main>
     </div>
   );
