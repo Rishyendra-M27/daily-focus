@@ -155,8 +155,10 @@ function useSync(){return React.useContext(Ctx);}
 function I({name,size=16,color,style:s,className:c}){
   const ref=useRef(null);
   useEffect(()=>{
-    if(ref.current&&typeof lucide!=='undefined'&&lucide.icons&&lucide.icons[name]){
-      const[,a,ch]=lucide.icons[name]; ref.current.innerHTML='';
+    const pascal=name.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join('');
+    const icon=lucide.icons?.[pascal]||lucide.icons?.[name]||lucide[pascal]||lucide[name];
+    if(ref.current&&typeof lucide!=='undefined'&&icon){
+      const[,a,ch]=icon; ref.current.innerHTML='';
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       Object.entries({...a,width:size,height:size,stroke:'currentColor',fill:'none','stroke-width':1.75,'stroke-linecap':'round','stroke-linejoin':'round'}).forEach(([k,v])=>svg.setAttribute(k,String(v)));
       ch.forEach(([t,at])=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);Object.entries(at).forEach(([k,v])=>e.setAttribute(k,String(v)));svg.appendChild(e);});
