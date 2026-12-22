@@ -389,6 +389,7 @@ function Tasks({tasks,onUpdate}){
   const done=tasks.filter(t=>t.done).length, pending=tasks.length-done;
 
   const cleanLine=l=>{let t=l.trim();t=t.replace(/^[-*•]\s+/,'').replace(/^\d+[.)]\s+/,'');t=t.replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1');return t;};
+  const displayText=t=>{let s=t;s=s.replace(/^[-*•]\s+/,'').replace(/^\d+[.)]\s+/,'');s=s.replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1');return s;};
   const addPaste=()=>{if(!paste.trim())return;const ls=paste.split('\n').map(cleanLine).filter(l=>l);onUpdate([...tasks,...ls.map(t=>({id:uid(),text:t,done:false}))]);setPaste('');};
   const addOne=()=>{if(!newT.trim())return;onUpdate([...tasks,{id:uid(),text:newT.trim(),done:false}]);setNewT('');};
   const toggle=id=>onUpdate(tasks.map(t=>t.id===id?{...t,done:!t.done}:t));
@@ -447,7 +448,7 @@ function Tasks({tasks,onUpdate}){
                 style={{flex:1,background:'var(--bg)',border:'1px solid var(--indigo)',borderRadius:6,padding:'3px 8px',fontSize:13,color:'var(--text)'}}/>
             ):(
               <span onDoubleClick={()=>startEdit(t)} style={{flex:1,fontSize:13,fontWeight:t.done?400:500,textDecoration:t.done?'line-through':'none',color:t.done?'var(--text-tertiary)':'var(--text)',cursor:'default',wordBreak:'break-word'}}>
-                {t.text}
+                {displayText(t.text)}
               </span>
             )}
             <button onClick={()=>startEdit(t)} title="Edit" style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-tertiary)',padding:4,borderRadius:6,flexShrink:0,display:'flex'}}>
@@ -579,7 +580,7 @@ function History(){
                   {d.tasks.map((t,i)=>(
                     <div key={i} style={{fontSize:12,padding:'3px 0',display:'flex',alignItems:'center',gap:6}}>
                       <span style={{color:t.done?'var(--green)':'var(--text-tertiary)',fontSize:11}}>{t.done?'✓':'○'}</span>
-                      <span style={{textDecoration:t.done?'line-through':'none',color:t.done?'var(--text-tertiary)':'var(--text)'}}>{t.text}</span>
+                      <span style={{textDecoration:t.done?'line-through':'none',color:t.done?'var(--text-tertiary)':'var(--text)'}}>{t.text.replace(/^[-*•]\s+/,'').replace(/^\d+[.)]\s+/,'').replace(/\*\*([^*]+)\*\*/g,'$1')}</span>
                     </div>
                   ))}
                 </div>
