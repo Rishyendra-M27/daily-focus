@@ -11,140 +11,90 @@
 <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* -- Design tokens: soft sage accent, warm neutrals -- */
 :root {
-  --bg: #f8f9fa;
-  --bg-card: #ffffff;
-  --bg-elevated: #ffffff;
-  --border: #e8eaed;
-  --border-subtle: #f0f1f3;
-  --text: #1a1d21;
-  --text-secondary: #5f6368;
-  --text-tertiary: #9aa0a6;
-  --accent: #5b7a6b;
-  --accent-hover: #4a6659;
-  --accent-light: #e8f0ec;
-  --accent-muted: #d4e4db;
-  --success: #34a853;
-  --success-light: #e6f4ea;
-  --danger: #d93025;
-  --danger-light: #fce8e6;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-md: 0 2px 8px rgba(0,0,0,0.06);
-  --shadow-lg: 0 4px 16px rgba(0,0,0,0.08);
-  --radius: 12px;
-  --radius-sm: 8px;
-  --radius-xs: 6px;
+  --bg: #F4F3F9;
+  --card: #FFFFFF;
+  --card-hover: #FAFAFE;
+  --indigo: #7165D8;
+  --indigo-dark: #5B50C0;
+  --indigo-light: #EAE7FA;
+  --indigo-subtle: #F0EEFB;
+  --green: #48A886;
+  --green-light: #E3F5EE;
+  --red: #D85065;
+  --red-light: #FCE8EC;
+  --text: #242438;
+  --text-secondary: #85859A;
+  --text-tertiary: #ABABBE;
+  --border: #E4E3ED;
+  --border-light: #EDECF4;
+  --shadow: 0 1px 3px rgba(113,101,216,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(113,101,216,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 24px rgba(113,101,216,0.1), 0 4px 8px rgba(0,0,0,0.04);
   color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #13121D;
+  --card: #1C1B2A;
+  --card-hover: #232236;
+  --indigo: #8B80E8;
+  --indigo-dark: #A498F0;
+  --indigo-light: #252340;
+  --indigo-subtle: #1E1D30;
+  --green: #5CC49E;
+  --green-light: #1A2D25;
+  --red: #E8687A;
+  --red-light: #2D1A1F;
+  --text: #E8E7F0;
+  --text-secondary: #9898B0;
+  --text-tertiary: #6B6B82;
+  --border: #2A2940;
+  --border-light: #232238;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111318;
-    --bg-card: #1a1d23;
-    --bg-elevated: #22262e;
-    --border: #2d3139;
-    --border-subtle: #252830;
-    --text: #e3e5e8;
-    --text-secondary: #9aa0a8;
-    --text-tertiary: #6b7280;
-    --accent: #7da08d;
-    --accent-hover: #8fb39f;
-    --accent-light: #1e2d25;
-    --accent-muted: #253530;
-    --success: #57c97a;
-    --success-light: #1a2e20;
-    --danger: #f28b82;
-    --danger-light: #2d1a19;
-    --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
-    --shadow-md: 0 2px 8px rgba(0,0,0,0.3);
-    --shadow-lg: 0 4px 16px rgba(0,0,0,0.4);
+    --bg: #13121D; --card: #1C1B2A; --card-hover: #232236;
+    --indigo: #8B80E8; --indigo-dark: #A498F0; --indigo-light: #252340; --indigo-subtle: #1E1D30;
+    --green: #5CC49E; --green-light: #1A2D25;
+    --red: #E8687A; --red-light: #2D1A1F;
+    --text: #E8E7F0; --text-secondary: #9898B0; --text-tertiary: #6B6B82;
+    --border: #2A2940; --border-light: #232238;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3); --shadow-md: 0 4px 12px rgba(0,0,0,0.4); --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
     color-scheme: dark;
   }
 }
 
-:root[data-theme="dark"] {
-  --bg: #111318;
-  --bg-card: #1a1d23;
-  --bg-elevated: #22262e;
-  --border: #2d3139;
-  --border-subtle: #252830;
-  --text: #e3e5e8;
-  --text-secondary: #9aa0a8;
-  --text-tertiary: #6b7280;
-  --accent: #7da08d;
-  --accent-hover: #8fb39f;
-  --accent-light: #1e2d25;
-  --accent-muted: #253530;
-  --success: #57c97a;
-  --success-light: #1a2e20;
-  --danger: #f28b82;
-  --danger-light: #2d1a19;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
-  --shadow-md: 0 2px 8px rgba(0,0,0,0.3);
-  --shadow-lg: 0 4px 16px rgba(0,0,0,0.4);
-  color-scheme: dark;
-}
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { height: 100%; }
 body {
-  min-height: 100%;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
 }
 #root { min-height: 100vh; }
-
-::selection { background: var(--accent-light); color: var(--accent); }
+::selection { background: var(--indigo-light); color: var(--indigo); }
 input, textarea, select, button { font-family: inherit; }
-input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--indigo); outline-offset: -1px; }
+button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
 
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.2s ease;
-}
-.card:hover { box-shadow: var(--shadow-md); }
+.card { background: var(--card); border: 1px solid var(--border-light); border-radius: 16px; box-shadow: var(--shadow); }
+.tn { font-variant-numeric: tabular-nums; }
 
-.btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  border-radius: var(--radius-sm); padding: 8px 18px;
-  font-size: 13px; font-weight: 500; cursor: pointer;
-  transition: all 0.15s ease; border: 1px solid var(--border);
-  background: var(--bg-card); color: var(--text);
-}
-.btn:hover { background: var(--bg-elevated); border-color: var(--text-tertiary); }
-.btn-primary {
-  background: var(--accent); color: #fff; border-color: var(--accent);
-}
-.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-.btn-danger {
-  background: var(--danger-light); color: var(--danger); border-color: transparent;
-}
-.btn-danger:hover { opacity: 0.85; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fade-up { animation: fadeUp 0.25s ease-out; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-.task-item { cursor: grab; }
-.task-item:active { cursor: grabbing; }
-
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-.fade-in { animation: fadeIn 0.2s ease-out; }
-
-@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-.sync-pulse { animation: pulse 1.5s ease-in-out infinite; }
-
-.tabular { font-variant-numeric: tabular-nums; }
-
-@media (max-width: 768px) {
-  .desktop-grid { grid-template-columns: 1fr !important; }
-}
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr !important; } }
 </style>
 </head>
 <body>
@@ -153,464 +103,388 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 
 const { useState, useEffect, useRef, useCallback, useMemo } = React;
 
-// --- Supabase Config ---
+// --- Supabase ---
 const SUPABASE_URL = 'https://cwgjrrdvcyttgduomdrp.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3Z2pycmR2Y3l0dGdkdW9tZHJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjMwODAsImV4cCI6MjExMzQzOTA4MH0.Ohppy8Ha6fWjoQLMbqbFjDJ0q4-5xKuabRQ2yQoOMTU';
-const API_BASE = `${SUPABASE_URL}/rest/v1/daily_focus`;
-const HEADERS = {
-  'apikey': SUPABASE_ANON_KEY,
-  'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-  'Content-Type': 'application/json',
-  'Prefer': 'return=representation'
-};
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3Z2pycmR2Y3l0dGdkdW9tZHJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjMwODAsImV4cCI6MjExMzQzOTA4MH0.Ohppy8Ha6fWjoQLMbqbFjDJ0q4-5xKuabRQ2yQoOMTU';
+const API = `${SUPABASE_URL}/rest/v1/daily_focus`;
+const H = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
 
 const db = {
   async fetchAll() {
-    try {
-      const res = await fetch(`${API_BASE}?select=*&order=date_key.desc`, { headers: HEADERS });
-      if (!res.ok) throw new Error(res.statusText);
-      const rows = await res.json();
-      const data = {};
-      for (const row of rows) {
-        data[row.date_key] = { goal: row.goal, focusSeconds: row.focus_seconds, tasks: row.tasks || [], sessions: row.sessions || [] };
-      }
-      return data;
-    } catch (e) { console.error('Supabase fetch failed:', e); return null; }
+    try { const r = await fetch(`${API}?select=*&order=date_key.desc`, { headers: H }); if (!r.ok) throw 0; const rows = await r.json(); const d = {}; for (const row of rows) d[row.date_key] = { goal: row.goal, focusSeconds: row.focus_seconds, tasks: row.tasks||[], sessions: row.sessions||[] }; return d; } catch { return null; }
   },
-  async upsertDay(dateKey, dayData) {
-    try {
-      const res = await fetch(`${API_BASE}?on_conflict=date_key`, {
-        method: 'POST',
-        headers: { ...HEADERS, 'Prefer': 'return=representation,resolution=merge-duplicates' },
-        body: JSON.stringify({ date_key: dateKey, goal: dayData.goal, focus_seconds: dayData.focusSeconds, tasks: dayData.tasks || [], sessions: dayData.sessions || [], updated_at: new Date().toISOString() })
-      });
-      return res.ok;
-    } catch (e) { console.error('Supabase upsert failed:', e); return false; }
+  async upsert(dk, dd) {
+    try { const r = await fetch(`${API}?on_conflict=date_key`, { method:'POST', headers:{...H,'Prefer':'return=representation,resolution=merge-duplicates'}, body: JSON.stringify({ date_key:dk, goal:dd.goal, focus_seconds:dd.focusSeconds, tasks:dd.tasks||[], sessions:dd.sessions||[], updated_at:new Date().toISOString() }) }); return r.ok; } catch { return false; }
   }
 };
 
-// --- Local Cache ---
-const CACHE_KEY = 'daily_focus_cache';
-function getCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY)) || {}; } catch { return {}; } }
-function setCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch {} }
+// --- Storage ---
+const CK = 'daily_focus_cache';
+function getCache() { try { return JSON.parse(localStorage.getItem(CK))||{}; } catch { return {}; } }
+function setCache(d) { try { localStorage.setItem(CK, JSON.stringify(d)); } catch {} }
+function loadTimerState() { try { return JSON.parse(localStorage.getItem('daily_focus_timer')); } catch { return null; } }
+function saveTimerState(s) { try { localStorage.setItem('daily_focus_timer', JSON.stringify(s)); } catch {} }
+function clearTimerState() { try { localStorage.removeItem('daily_focus_timer'); } catch {} }
+function loadSettings() { try { return JSON.parse(localStorage.getItem('daily_focus_settings'))||{}; } catch { return {}; } }
+function saveSettings(s) { try { localStorage.setItem('daily_focus_settings', JSON.stringify(s)); } catch {} }
 
-const TIMER_KEY = 'daily_focus_timer';
-function loadTimerState() { try { return JSON.parse(localStorage.getItem(TIMER_KEY)); } catch { return null; } }
-function saveTimerState(s) { try { localStorage.setItem(TIMER_KEY, JSON.stringify(s)); } catch {} }
-function clearTimerState() { try { localStorage.removeItem(TIMER_KEY); } catch {} }
-
-const SETTINGS_KEY = 'daily_focus_settings';
-function loadSettings() { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } }
-function saveSettings(s) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {} }
-
-// --- Utility ---
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-function formatDate(key) {
-  const [y,m,d] = key.split('-');
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${months[parseInt(m)-1]} ${parseInt(d)}, ${y}`;
-}
-function formatTime(seconds) {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-}
-function hoursFromSeconds(s) { return Math.round((s / 3600) * 100) / 100; }
-function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-function getWeekDates(refDate) {
-  const d = new Date(refDate + 'T00:00:00');
-  const mon = new Date(d);
-  mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return Array.from({length: 7}, (_, i) => {
-    const dd = new Date(mon);
-    dd.setDate(mon.getDate() + i);
-    return `${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,'0')}-${String(dd.getDate()).padStart(2,'0')}`;
-  });
+// --- Util ---
+function todayKey() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function fmtDate(k) { const [y,m,d]=k.split('-'); return `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]} ${+d}, ${y}`; }
+function fmtTime(s) { return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+function hrs(s) { return Math.round((s/3600)*100)/100; }
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function weekDates(ref) {
+  const d=new Date(ref+'T00:00:00'), mon=new Date(d); mon.setDate(d.getDate()-((d.getDay()+6)%7));
+  return Array.from({length:7},(_,i)=>{ const dd=new Date(mon); dd.setDate(mon.getDate()+i); return `${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,'0')}-${String(dd.getDate()).padStart(2,'0')}`; });
 }
 
-// --- Sync Context ---
-const SyncContext = React.createContext({});
-
-function SyncProvider({ children }) {
-  const [allData, setAllData] = useState(() => getCache());
-  const [syncStatus, setSyncStatus] = useState('loading');
-
-  useEffect(() => {
-    (async () => {
-      const remote = await db.fetchAll();
-      if (remote) { setAllData(remote); setCache(remote); setSyncStatus('synced'); }
-      else setSyncStatus('offline');
-    })();
-  }, []);
-
-  const updateDay = useCallback(async (dateKey, dayData) => {
-    setAllData(prev => { const next = { ...prev, [dateKey]: dayData }; setCache(next); return next; });
-    setSyncStatus('syncing');
-    const ok = await db.upsertDay(dateKey, dayData);
-    setSyncStatus(ok ? 'synced' : 'offline');
-  }, []);
-
-  const refreshAll = useCallback(async () => {
-    setSyncStatus('syncing');
-    const remote = await db.fetchAll();
-    if (remote) { setAllData(remote); setCache(remote); setSyncStatus('synced'); return remote; }
-    setSyncStatus('offline'); return null;
-  }, []);
-
-  return <SyncContext.Provider value={{ allData, syncStatus, updateDay, refreshAll }}>{children}</SyncContext.Provider>;
+// --- Sync ---
+const Ctx = React.createContext({});
+function SyncProvider({children}) {
+  const [all, setAll] = useState(()=>getCache());
+  const [status, setStatus] = useState('loading');
+  useEffect(()=>{ (async()=>{ const r=await db.fetchAll(); if(r){setAll(r);setCache(r);setStatus('synced');}else setStatus('offline'); })(); },[]);
+  const update = useCallback(async(dk,dd)=>{ setAll(p=>{const n={...p,[dk]:dd};setCache(n);return n;}); setStatus('syncing'); setStatus(await db.upsert(dk,dd)?'synced':'offline'); },[]);
+  const refresh = useCallback(async()=>{ setStatus('syncing'); const r=await db.fetchAll(); if(r){setAll(r);setCache(r);setStatus('synced');return r;} setStatus('offline');return null; },[]);
+  return <Ctx.Provider value={{all,status,update,refresh}}>{children}</Ctx.Provider>;
 }
-
-function useSync() { return React.useContext(SyncContext); }
+function useSync(){return React.useContext(Ctx);}
 
 // --- Icon ---
-function Icon({ name, size = 16, className = '', style: s }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (ref.current && typeof lucide !== 'undefined' && lucide.icons && lucide.icons[name]) {
-      const [, attrs, children] = lucide.icons[name];
-      ref.current.innerHTML = '';
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      Object.entries({ ...attrs, width: size, height: size, stroke: 'currentColor', fill: 'none', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }).forEach(([k,v]) => svg.setAttribute(k, String(v)));
-      children.forEach(([ctag, cattrs]) => { const el = document.createElementNS('http://www.w3.org/2000/svg', ctag); Object.entries(cattrs).forEach(([k,v]) => el.setAttribute(k, String(v))); svg.appendChild(el); });
+function I({name,size=16,color,style:s,className:c}){
+  const ref=useRef(null);
+  useEffect(()=>{
+    if(ref.current&&typeof lucide!=='undefined'&&lucide.icons&&lucide.icons[name]){
+      const[,a,ch]=lucide.icons[name]; ref.current.innerHTML='';
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      Object.entries({...a,width:size,height:size,stroke:'currentColor',fill:'none','stroke-width':1.75,'stroke-linecap':'round','stroke-linejoin':'round'}).forEach(([k,v])=>svg.setAttribute(k,String(v)));
+      ch.forEach(([t,at])=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);Object.entries(at).forEach(([k,v])=>e.setAttribute(k,String(v)));svg.appendChild(e);});
       ref.current.appendChild(svg);
     }
-  }, [name, size]);
-  return <span ref={ref} className={`inline-flex items-center ${className}`} style={s} />;
+  },[name,size]);
+  return <span ref={ref} style={{display:'inline-flex',alignItems:'center',color:color||'currentColor',...(s||{})}} className={c||''}/>;
 }
 
-// --- GATE Countdown ---
-function GateCountdown() {
-  const settings = loadSettings();
-  const targetDate = settings.gateDate || '2027-02-06';
-  const targetLabel = settings.gateLabel || 'GATE CS 2027';
-  const [now, setNow] = useState(Date.now());
+// --- Progress Ring ---
+function Ring({pct,size=120,stroke=6,color='var(--indigo)'}){
+  const r=(size-stroke)/2, c=2*Math.PI*r, off=c-Math.min(pct/100,1)*c;
+  return(
+    <svg width={size} height={size} style={{transform:'rotate(-90deg)'}}>
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--border-light)" strokeWidth={stroke}/>
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeDasharray={c} strokeDashoffset={off} strokeLinecap="round" style={{transition:'stroke-dashoffset 0.5s ease'}}/>
+    </svg>
+  );
+}
 
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(id);
-  }, []);
+// ========== COMPONENTS ==========
 
-  const target = new Date(targetDate + 'T00:00:00');
-  const diff = target.getTime() - now;
-  if (diff <= 0) return null;
-
-  const days = Math.floor(diff / 86400000);
-  const hours = Math.floor((diff % 86400000) / 3600000);
-  const mins = Math.floor((diff % 3600000) / 60000);
-
-  const [dd, mm] = [target.getDate(), target.toLocaleString('en', { month: 'short' }).toUpperCase()];
-  const yr = target.getFullYear();
-
-  return (
-    <div className="card" style={{ padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
-      <div style={{ width: 44, height: 44, borderRadius: var_radius_sm, background: 'var(--accent-light)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1, color: 'var(--accent)' }}>{dd}</span>
-        <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: '0.05em', color: 'var(--accent)', lineHeight: 1.2 }}>{mm}</span>
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', letterSpacing: '0.03em' }}>{targetLabel}</div>
-        <div className="tabular" style={{ fontSize: 13, color: 'var(--text)', marginTop: 1 }}>
-          <span style={{ fontWeight: 600 }}>{days}</span><span style={{ color: 'var(--text-tertiary)' }}> days </span>
-          <span style={{ fontWeight: 600 }}>{hours}</span><span style={{ color: 'var(--text-tertiary)' }}>h </span>
-          <span style={{ fontWeight: 600 }}>{mins}</span><span style={{ color: 'var(--text-tertiary)' }}>m</span>
+function Header({theme,setTheme}){
+  const {status}=useSync();
+  const today=new Date();
+  const dateStr=today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const sc={synced:{icon:'cloud',color:'var(--green)',t:'Synced'},syncing:{icon:'refresh-cw',color:'var(--indigo)',t:'Syncing'},offline:{icon:'cloud-off',color:'var(--red)',t:'Offline'},loading:{icon:'loader',color:'var(--text-tertiary)',t:'Loading'}};
+  const s=sc[status];
+  return(
+    <header style={{background:'var(--card)',borderBottom:'1px solid var(--border-light)',padding:'0 32px',height:56,display:'flex',alignItems:'center',justifyContent:'space-between',position:'sticky',top:0,zIndex:20,boxShadow:'var(--shadow)'}}>
+      <div style={{display:'flex',alignItems:'center',gap:12}}>
+        <div style={{width:32,height:32,borderRadius:10,background:'var(--indigo)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <I name="target" size={16} color="#fff"/>
+        </div>
+        <div>
+          <div style={{fontSize:15,fontWeight:700,color:'var(--text)',lineHeight:1.2}}>Daily Focus</div>
+          <div style={{fontSize:11,color:'var(--text-tertiary)',lineHeight:1.2}}>{dateStr}</div>
         </div>
       </div>
-      <Icon name="target" size={16} style={{ color: 'var(--text-tertiary)' }} />
+      <div style={{display:'flex',alignItems:'center',gap:14}}>
+        <span style={{display:'flex',alignItems:'center',gap:4,fontSize:11,fontWeight:500,color:s.color}}>
+          <I name={s.icon} size={12} color={s.color}/>{s.t}
+        </span>
+        <button onClick={()=>setTheme(theme==='dark'?'light':theme==='light'?'system':'dark')} style={{background:'var(--indigo-subtle)',border:'none',borderRadius:8,width:32,height:32,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--indigo)'}}>
+          <I name={theme==='dark'?'moon':theme==='light'?'sun':'monitor'} size={15}/>
+        </button>
+      </div>
+    </header>
+  );
+}
+
+function Countdown(){
+  const st=loadSettings();
+  const target=st.gateDate||'2027-02-06';
+  const label=st.gateLabel||'GATE CS 2027';
+  const [now,setNow]=useState(Date.now());
+  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),60000);return()=>clearInterval(id);},[]);
+  const t=new Date(target+'T00:00:00'), diff=t.getTime()-now;
+  if(diff<=0) return null;
+  const days=Math.floor(diff/86400000);
+  const tgt=t.toLocaleDateString('en-US',{day:'2-digit',month:'long',year:'numeric'}).toUpperCase();
+  return(
+    <div className="card" style={{padding:'20px 24px',background:'linear-gradient(135deg, var(--indigo-light), var(--indigo-subtle))',border:'1px solid var(--border-light)'}}>
+      <div style={{display:'flex',alignItems:'center',gap:14}}>
+        <div style={{width:48,height:48,borderRadius:14,background:'var(--indigo)',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 12px rgba(113,101,216,0.3)'}}>
+          <I name="calendar" size={22} color="#fff"/>
+        </div>
+        <div style={{flex:1}}>
+          <div style={{fontSize:11,fontWeight:600,color:'var(--text-secondary)',letterSpacing:'0.08em',marginBottom:2}}>{label}</div>
+          <div style={{fontSize:10,color:'var(--text-tertiary)',letterSpacing:'0.04em'}}>{tgt}</div>
+        </div>
+        <div style={{textAlign:'right'}}>
+          <div className="tn" style={{fontSize:28,fontWeight:800,color:'var(--indigo)',lineHeight:1}}>{days}</div>
+          <div style={{fontSize:10,fontWeight:600,color:'var(--text-secondary)',letterSpacing:'0.06em'}}>DAYS TO GO</div>
+        </div>
+      </div>
     </div>
   );
 }
 
-const var_radius_sm = '8px';
-const var_radius_xs = '6px';
-
-// --- Goal Bar ---
-function GoalBar({ goal, focusSeconds, onGoalChange }) {
-  const hours = hoursFromSeconds(focusSeconds);
-  const remaining = Math.max(0, goal - hours);
-  const pct = Math.min(100, (hours / goal) * 100);
-  const achieved = hours >= goal;
-
-  return (
-    <div className="card" style={{ padding: '20px 24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
+function GoalCard({goal,focusSec,onGoalChange}){
+  const h=hrs(focusSec), pct=Math.min(100,(h/goal)*100), done=h>=goal;
+  return(
+    <div className="card" style={{padding:'24px'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:18}}>
         <div>
-          <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 }}>Today's Focus</div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-            <span className="tabular" style={{ fontSize: 36, fontWeight: 700, letterSpacing: '-0.02em', color: achieved ? 'var(--success)' : 'var(--text)' }}>{hours.toFixed(1)}</span>
-            <span style={{ fontSize: 15, color: 'var(--text-tertiary)', fontWeight: 500 }}>/ {goal}h</span>
+          <div style={{fontSize:11,fontWeight:600,color:'var(--text-tertiary)',letterSpacing:'0.08em',textTransform:'uppercase',marginBottom:4}}>Today's Progress</div>
+          <div style={{display:'flex',alignItems:'baseline',gap:6}}>
+            <span className="tn" style={{fontSize:40,fontWeight:800,color:done?'var(--green)':'var(--text)',lineHeight:1}}>{h.toFixed(1)}</span>
+            <span style={{fontSize:16,fontWeight:500,color:'var(--text-tertiary)'}}>/ {goal}h</span>
           </div>
         </div>
-        <select value={goal} onChange={e => onGoalChange(Number(e.target.value))}
-          style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: var_radius_sm, padding: '6px 10px', fontSize: 13, color: 'var(--text)', cursor: 'pointer', fontWeight: 500 }}>
-          {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(h => <option key={h} value={h}>{h}h goal</option>)}
+        <select value={goal} onChange={e=>onGoalChange(+e.target.value)} style={{background:'var(--indigo-subtle)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',fontSize:13,fontWeight:600,color:'var(--indigo)',cursor:'pointer'}}>
+          {Array.from({length:16},(_,i)=>i+1).map(h=><option key={h} value={h}>{h}h</option>)}
         </select>
       </div>
-      <div style={{ background: 'var(--bg)', borderRadius: 6, height: 6, overflow: 'hidden' }}>
-        <div style={{ width: `${pct}%`, height: '100%', borderRadius: 6, background: achieved ? 'var(--success)' : 'var(--accent)', transition: 'width 0.4s ease' }} />
+      <div style={{background:'var(--indigo-subtle)',borderRadius:8,height:10,overflow:'hidden'}}>
+        <div style={{width:`${pct}%`,height:'100%',borderRadius:8,background:done?'var(--green)':'var(--indigo)',transition:'width 0.5s ease',boxShadow:pct>5?`0 0 8px ${done?'rgba(72,168,134,0.4)':'rgba(113,101,216,0.4)'}`:undefined}}/>
       </div>
-      <div className="tabular" style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 12, color: 'var(--text-tertiary)' }}>
-        <span>{achieved ? 'Goal achieved' : `${remaining.toFixed(1)}h remaining`}</span>
-        <span>{Math.round(pct)}%</span>
-      </div>
-    </div>
-  );
-}
-
-// --- Focus Timer ---
-function FocusTimer({ onSessionComplete }) {
-  const [elapsed, setElapsed] = useState(0);
-  const [status, setStatus] = useState('idle');
-  const intervalRef = useRef(null);
-  const startTimeRef = useRef(null);
-  const accumulatedRef = useRef(0);
-
-  useEffect(() => {
-    const saved = loadTimerState();
-    if (saved && saved.date === todayKey()) {
-      accumulatedRef.current = saved.accumulated || 0;
-      if (saved.status === 'running' && saved.startTime) {
-        accumulatedRef.current += Math.floor((Date.now() - saved.startTime) / 1000);
-        startTimeRef.current = Date.now();
-        setElapsed(accumulatedRef.current);
-        setStatus('running');
-      } else if (saved.status === 'paused') {
-        setElapsed(accumulatedRef.current);
-        setStatus('paused');
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (status === 'running') {
-      startTimeRef.current = Date.now();
-      intervalRef.current = setInterval(() => setElapsed(accumulatedRef.current + Math.floor((Date.now() - startTimeRef.current) / 1000)), 200);
-      saveTimerState({ status: 'running', startTime: startTimeRef.current, accumulated: accumulatedRef.current, date: todayKey() });
-    } else {
-      clearInterval(intervalRef.current);
-      if (status === 'paused') saveTimerState({ status: 'paused', accumulated: accumulatedRef.current, date: todayKey() });
-    }
-    return () => clearInterval(intervalRef.current);
-  }, [status]);
-
-  function start() { accumulatedRef.current = 0; setElapsed(0); setStatus('running'); }
-  function pause() { accumulatedRef.current += Math.floor((Date.now() - startTimeRef.current) / 1000); setElapsed(accumulatedRef.current); setStatus('paused'); }
-  function resume() { setStatus('running'); }
-  function stop() {
-    if (status === 'running') accumulatedRef.current += Math.floor((Date.now() - startTimeRef.current) / 1000);
-    if (accumulatedRef.current > 0) onSessionComplete(accumulatedRef.current);
-    accumulatedRef.current = 0; setElapsed(0); setStatus('idle'); clearTimerState();
-  }
-  function reset() {
-    accumulatedRef.current = 0; setElapsed(0);
-    if (status === 'running') { startTimeRef.current = Date.now(); saveTimerState({ status: 'running', startTime: startTimeRef.current, accumulated: 0, date: todayKey() }); }
-    else { setStatus('idle'); clearTimerState(); }
-  }
-
-  const isActive = status !== 'idle';
-  const timerColor = status === 'running' ? 'var(--accent)' : status === 'paused' ? 'var(--text-tertiary)' : 'var(--text)';
-
-  return (
-    <div className="card" style={{ padding: '28px 24px', textAlign: 'center' }}>
-      <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 16 }}>
-        {status === 'running' ? 'Focusing...' : status === 'paused' ? 'Paused' : 'Focus Timer'}
-      </div>
-      <div className="tabular" style={{ fontSize: 64, fontWeight: 700, fontFamily: "'Inter', ui-monospace, monospace", letterSpacing: '-0.03em', color: timerColor, lineHeight: 1, marginBottom: 24, transition: 'color 0.2s' }}>
-        {formatTime(elapsed)}
-      </div>
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-        {status === 'idle' && <button className="btn btn-primary" onClick={start} style={{ padding: '10px 28px', fontSize: 14 }}><Icon name="play" size={16} /> Start</button>}
-        {status === 'running' && <button className="btn" onClick={pause}><Icon name="pause" size={15} /> Pause</button>}
-        {status === 'paused' && <button className="btn btn-primary" onClick={resume}><Icon name="play" size={15} /> Resume</button>}
-        {isActive && <>
-          <button className="btn btn-danger" onClick={stop}><Icon name="square" size={14} /> Stop</button>
-          <button className="btn" onClick={reset} style={{ color: 'var(--text-tertiary)' }}><Icon name="rotate-ccw" size={14} /> Reset</button>
-        </>}
+      <div className="tn" style={{display:'flex',justifyContent:'space-between',marginTop:8,fontSize:12,fontWeight:500,color:'var(--text-tertiary)'}}>
+        <span>{done?'Goal achieved':''+Math.max(0,goal-h).toFixed(1)+'h remaining'}</span>
+        <span style={{color:done?'var(--green)':'var(--indigo)',fontWeight:600}}>{Math.round(pct)}%</span>
       </div>
     </div>
   );
 }
 
-// --- Task List ---
-function TaskList({ tasks, onUpdate }) {
-  const [pasteText, setPasteText] = useState('');
-  const [editingId, setEditingId] = useState(null);
-  const [editText, setEditText] = useState('');
-  const [newTask, setNewTask] = useState('');
-  const dragItem = useRef(null);
-  const dragOverItem = useRef(null);
+function Timer({onSession,focusSec,goal}){
+  const[elapsed,setElapsed]=useState(0);
+  const[st,setSt]=useState('idle');
+  const iRef=useRef(), sRef=useRef(), aRef=useRef(0);
 
-  const completed = tasks.filter(t => t.done).length;
-  const pending = tasks.length - completed;
+  useEffect(()=>{
+    const sv=loadTimerState();
+    if(sv&&sv.date===todayKey()){
+      aRef.current=sv.accumulated||0;
+      if(sv.status==='running'&&sv.startTime){ aRef.current+=Math.floor((Date.now()-sv.startTime)/1000); sRef.current=Date.now(); setElapsed(aRef.current); setSt('running'); }
+      else if(sv.status==='paused'){ setElapsed(aRef.current); setSt('paused'); }
+    }
+  },[]);
 
-  function addFromPaste() {
-    if (!pasteText.trim()) return;
-    const lines = pasteText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-    onUpdate([...tasks, ...lines.map(line => ({ id: uid(), text: line, done: false }))]);
-    setPasteText('');
-  }
-  function addSingle() {
-    if (!newTask.trim()) return;
-    onUpdate([...tasks, { id: uid(), text: newTask.trim(), done: false }]);
-    setNewTask('');
-  }
-  function toggle(id) { onUpdate(tasks.map(t => t.id === id ? { ...t, done: !t.done } : t)); }
-  function remove(id) { onUpdate(tasks.filter(t => t.id !== id)); }
-  function startEdit(t) { setEditingId(t.id); setEditText(t.text); }
-  function saveEdit() {
-    if (editText.trim()) onUpdate(tasks.map(t => t.id === editingId ? { ...t, text: editText.trim() } : t));
-    setEditingId(null);
-  }
-  function handleDragStart(idx) { dragItem.current = idx; }
-  function handleDragOver(e, idx) { e.preventDefault(); dragOverItem.current = idx; }
-  function handleDrop() {
-    if (dragItem.current === null || dragOverItem.current === null) return;
-    const copy = [...tasks]; const [item] = copy.splice(dragItem.current, 1);
-    copy.splice(dragOverItem.current, 0, item); onUpdate(copy);
-    dragItem.current = null; dragOverItem.current = null;
-  }
+  useEffect(()=>{
+    if(st==='running'){ sRef.current=Date.now(); iRef.current=setInterval(()=>setElapsed(aRef.current+Math.floor((Date.now()-sRef.current)/1000)),200); saveTimerState({status:'running',startTime:sRef.current,accumulated:aRef.current,date:todayKey()}); }
+    else{ clearInterval(iRef.current); if(st==='paused') saveTimerState({status:'paused',accumulated:aRef.current,date:todayKey()}); }
+    return()=>clearInterval(iRef.current);
+  },[st]);
 
-  const inputStyle = { background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: var_radius_xs, padding: '8px 12px', fontSize: 13, color: 'var(--text)', width: '100%' };
+  const start=()=>{aRef.current=0;setElapsed(0);setSt('running');};
+  const pause=()=>{aRef.current+=Math.floor((Date.now()-sRef.current)/1000);setElapsed(aRef.current);setSt('paused');};
+  const resume=()=>setSt('running');
+  const stop=()=>{if(st==='running')aRef.current+=Math.floor((Date.now()-sRef.current)/1000);if(aRef.current>0)onSession(aRef.current);aRef.current=0;setElapsed(0);setSt('idle');clearTimerState();};
+  const reset=()=>{aRef.current=0;setElapsed(0);if(st==='running'){sRef.current=Date.now();saveTimerState({status:'running',startTime:sRef.current,accumulated:0,date:todayKey()});}else{setSt('idle');clearTimerState();}};
 
-  return (
-    <div className="card" style={{ padding: '20px 24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Icon name="list-checks" size={16} style={{ color: 'var(--accent)' }} />
-          <span style={{ fontSize: 14, fontWeight: 600 }}>Tasks</span>
+  const totalH=hrs(focusSec), pct=Math.min(100,(totalH/goal)*100);
+  const active=st!=='idle';
+  const timerCol=st==='running'?'var(--indigo)':st==='paused'?'var(--text-tertiary)':'var(--text)';
+
+  const btn=(onClick,icon,label,variant)=>{
+    const styles={primary:{background:'var(--indigo)',color:'#fff',border:'none',boxShadow:'0 4px 14px rgba(113,101,216,0.35)'},default:{background:'var(--card)',color:'var(--text)',border:'1px solid var(--border)'},danger:{background:'var(--red-light)',color:'var(--red)',border:'1px solid transparent'},ghost:{background:'transparent',color:'var(--text-tertiary)',border:'1px solid var(--border)'}};
+    const s=styles[variant]||styles.default;
+    return <button onClick={onClick} style={{...s,borderRadius:12,padding:'10px 22px',fontSize:13,fontWeight:600,cursor:'pointer',display:'inline-flex',alignItems:'center',gap:7,transition:'all 0.15s'}}><I name={icon} size={15}/>{label}</button>;
+  };
+
+  return(
+    <div className="card" style={{padding:'32px 24px',background:'linear-gradient(180deg, var(--card) 0%, var(--indigo-subtle) 100%)',textAlign:'center',position:'relative',overflow:'hidden'}}>
+      <div style={{position:'absolute',top:-60,right:-60,width:200,height:200,borderRadius:'50%',background:'var(--indigo)',opacity:0.03}}/>
+      <div style={{display:'flex',justifyContent:'center',marginBottom:8}}>
+        <div style={{position:'relative',display:'inline-flex',alignItems:'center',justifyContent:'center'}}>
+          <Ring pct={pct} size={160} stroke={6} color={totalH>=goal?'var(--green)':'var(--indigo)'}/>
+          <div style={{position:'absolute',textAlign:'center'}}>
+            <div className="tn" style={{fontSize:13,fontWeight:600,color:totalH>=goal?'var(--green)':'var(--indigo)'}}>{totalH.toFixed(1)}h</div>
+            <div style={{fontSize:9,color:'var(--text-tertiary)',fontWeight:500}}>of {goal}h goal</div>
+          </div>
         </div>
-        <div className="tabular" style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-          <span style={{ color: 'var(--success)', fontWeight: 500 }}>{completed}</span> done · <span style={{ fontWeight: 500 }}>{pending}</span> pending
+      </div>
+      <div style={{fontSize:11,fontWeight:600,letterSpacing:'0.1em',color:'var(--text-tertiary)',textTransform:'uppercase',marginBottom:8}}>
+        {st==='running'?'Focusing...':st==='paused'?'Paused':'Ready to Focus'}
+      </div>
+      <div className="tn" style={{fontSize:72,fontWeight:800,color:timerCol,lineHeight:1,letterSpacing:'-0.03em',marginBottom:24,transition:'color 0.2s',fontFamily:"'Inter',ui-monospace,monospace"}}>
+        {fmtTime(elapsed)}
+      </div>
+      <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
+        {st==='idle'&&btn(start,'play','Start Focus','primary')}
+        {st==='running'&&btn(pause,'pause','Pause','default')}
+        {st==='paused'&&btn(resume,'play','Resume','primary')}
+        {active&&<>{btn(stop,'square','Stop','danger')}{btn(reset,'rotate-ccw','Reset','ghost')}</>}
+      </div>
+    </div>
+  );
+}
+
+function Tasks({tasks,onUpdate}){
+  const[paste,setPaste]=useState('');
+  const[editing,setEditing]=useState(null);
+  const[editTxt,setEditTxt]=useState('');
+  const[newT,setNewT]=useState('');
+  const[confirmClearAll,setConfirmClearAll]=useState(false);
+  const dragI=useRef(null), dragO=useRef(null);
+
+  const done=tasks.filter(t=>t.done).length, pending=tasks.length-done;
+
+  const addPaste=()=>{if(!paste.trim())return;const ls=paste.split('\n').map(l=>l.trim()).filter(l=>l);onUpdate([...tasks,...ls.map(t=>({id:uid(),text:t,done:false}))]);setPaste('');};
+  const addOne=()=>{if(!newT.trim())return;onUpdate([...tasks,{id:uid(),text:newT.trim(),done:false}]);setNewT('');};
+  const toggle=id=>onUpdate(tasks.map(t=>t.id===id?{...t,done:!t.done}:t));
+  const del=id=>onUpdate(tasks.filter(t=>t.id!==id));
+  const startEdit=t=>{setEditing(t.id);setEditTxt(t.text);};
+  const saveEdit=()=>{if(editTxt.trim())onUpdate(tasks.map(t=>t.id===editing?{...t,text:editTxt.trim()}:t));setEditing(null);};
+  const clearDone=()=>onUpdate(tasks.filter(t=>!t.done));
+  const clearAll=()=>{onUpdate([]);setConfirmClearAll(false);};
+  const dragStart=i=>{dragI.current=i;};
+  const dragOver=(e,i)=>{e.preventDefault();dragO.current=i;};
+  const drop=()=>{if(dragI.current===null||dragO.current===null)return;const c=[...tasks];const[it]=c.splice(dragI.current,1);c.splice(dragO.current,0,it);onUpdate(c);dragI.current=null;dragO.current=null;};
+
+  const inp={background:'var(--bg)',border:'1px solid var(--border)',borderRadius:10,padding:'10px 14px',fontSize:13,color:'var(--text)',width:'100%'};
+
+  return(
+    <div className="card" style={{padding:'24px'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <div style={{width:28,height:28,borderRadius:8,background:'var(--indigo-light)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+            <I name="list-checks" size={14} color="var(--indigo)"/>
+          </div>
+          <span style={{fontSize:15,fontWeight:700}}>Tasks</span>
+        </div>
+        <div className="tn" style={{fontSize:12,color:'var(--text-tertiary)',fontWeight:500}}>
+          <span style={{color:'var(--green)',fontWeight:600}}>{done}</span> done · <span style={{fontWeight:600}}>{pending}</span> pending
         </div>
       </div>
 
-      <textarea value={pasteText} onChange={e => setPasteText(e.target.value)}
-        placeholder="Paste your task list here — each line becomes a task..."
-        rows={3}
-        style={{ ...inputStyle, borderRadius: var_radius_sm, resize: 'vertical', lineHeight: 1.7, marginBottom: 8 }} />
-
-      {pasteText.trim() && (
-        <button className="btn btn-primary" onClick={addFromPaste} style={{ marginBottom: 12, fontSize: 12, padding: '6px 14px' }}>
-          <Icon name="list-plus" size={14} /> Add {pasteText.split('\n').filter(l => l.trim()).length} tasks
+      {/* Paste area */}
+      <textarea value={paste} onChange={e=>setPaste(e.target.value)} placeholder="Paste your task list here — each line becomes a separate task..." rows={3}
+        style={{...inp,borderRadius:12,resize:'vertical',lineHeight:1.8,marginBottom:8}}/>
+      {paste.trim()&&(
+        <button onClick={addPaste} style={{background:'var(--indigo)',color:'#fff',border:'none',borderRadius:10,padding:'8px 18px',fontSize:12,fontWeight:600,cursor:'pointer',display:'inline-flex',alignItems:'center',gap:6,marginBottom:12,boxShadow:'0 2px 8px rgba(113,101,216,0.3)'}}>
+          <I name="clipboard-paste" size={14}/> Paste {paste.split('\n').filter(l=>l.trim()).length} Tasks
         </button>
       )}
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
-        <input value={newTask} onChange={e => setNewTask(e.target.value)} onKeyDown={e => e.key === 'Enter' && addSingle()}
-          placeholder="Add a task..." style={{ ...inputStyle, flex: 1 }} />
-        <button className="btn" onClick={addSingle} style={{ padding: '8px 14px', fontSize: 12 }}>
-          <Icon name="plus" size={14} /> Add
+      {/* Add single */}
+      <div style={{display:'flex',gap:8,marginBottom:16}}>
+        <input value={newT} onChange={e=>setNewT(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addOne()} placeholder="Add a task..." style={{...inp,flex:1}}/>
+        <button onClick={addOne} style={{background:'var(--indigo-light)',color:'var(--indigo)',border:'1px solid var(--border)',borderRadius:10,padding:'10px 16px',fontSize:12,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:5}}>
+          <I name="plus" size={14}/> Add
         </button>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-        {tasks.map((t, idx) => (
-          <div key={t.id} className="task-item fade-in" draggable
-            onDragStart={() => handleDragStart(idx)} onDragOver={e => handleDragOver(e, idx)} onDrop={handleDrop}
-            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 8px', borderRadius: var_radius_xs, transition: 'background 0.1s' }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg)'} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-            <span style={{ color: 'var(--text-tertiary)', cursor: 'grab', flexShrink: 0, opacity: 0.3 }}><Icon name="grip-vertical" size={12} /></span>
-            <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)}
-              style={{ width: 15, height: 15, cursor: 'pointer', accentColor: 'var(--accent)', flexShrink: 0 }} />
-            {editingId === t.id ? (
-              <input value={editText} onChange={e => setEditText(e.target.value)} onBlur={saveEdit}
-                onKeyDown={e => e.key === 'Enter' && saveEdit()} autoFocus
-                style={{ flex: 1, background: 'var(--bg)', border: '1px solid var(--accent)', borderRadius: 4, padding: '2px 8px', fontSize: 13, color: 'var(--text)' }} />
-            ) : (
-              <span onDoubleClick={() => startEdit(t)} style={{ flex: 1, fontSize: 13, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-tertiary)' : 'var(--text)', cursor: 'default', wordBreak: 'break-word', transition: 'color 0.15s' }}>
+      {/* Task list */}
+      <div style={{display:'flex',flexDirection:'column',gap:2}}>
+        {tasks.map((t,idx)=>(
+          <div key={t.id} draggable onDragStart={()=>dragStart(idx)} onDragOver={e=>dragOver(e,idx)} onDrop={drop}
+            className="fade-up" style={{display:'flex',alignItems:'center',gap:8,padding:'8px 10px',borderRadius:10,transition:'background 0.12s',cursor:'grab',background:t.done?'var(--indigo-subtle)':'transparent'}}
+            onMouseEnter={e=>{if(!t.done)e.currentTarget.style.background='var(--bg)';}} onMouseLeave={e=>{e.currentTarget.style.background=t.done?'var(--indigo-subtle)':'transparent';}}>
+            <I name="grip-vertical" size={12} color="var(--text-tertiary)" style={{opacity:0.3,cursor:'grab',flexShrink:0}}/>
+            <input type="checkbox" checked={t.done} onChange={()=>toggle(t.id)} style={{width:16,height:16,cursor:'pointer',accentColor:'var(--indigo)',flexShrink:0}}/>
+            {editing===t.id?(
+              <input value={editTxt} onChange={e=>setEditTxt(e.target.value)} onBlur={saveEdit} onKeyDown={e=>e.key==='Enter'&&saveEdit()} autoFocus
+                style={{flex:1,background:'var(--bg)',border:'1px solid var(--indigo)',borderRadius:6,padding:'3px 8px',fontSize:13,color:'var(--text)'}}/>
+            ):(
+              <span onDoubleClick={()=>startEdit(t)} style={{flex:1,fontSize:13,fontWeight:t.done?400:500,textDecoration:t.done?'line-through':'none',color:t.done?'var(--text-tertiary)':'var(--text)',cursor:'default',wordBreak:'break-word'}}>
                 {t.text}
               </span>
             )}
-            <button onClick={() => startEdit(t)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-tertiary)', padding: 2, opacity: 0, transition: 'opacity 0.15s', flexShrink: 0 }}
-              onMouseEnter={e => e.currentTarget.style.opacity = 1} title="Edit"><Icon name="pencil" size={12} /></button>
-            <button onClick={() => remove(t.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)', padding: 2, opacity: 0, transition: 'opacity 0.15s', flexShrink: 0 }}
-              onMouseEnter={e => e.currentTarget.style.opacity = 1} title="Delete"><Icon name="x" size={13} /></button>
+            <button onClick={()=>startEdit(t)} title="Edit" style={{background:'none',border:'none',cursor:'pointer',color:'var(--text-tertiary)',padding:4,borderRadius:6,flexShrink:0,display:'flex'}}>
+              <I name="pencil" size={13}/>
+            </button>
+            <button onClick={()=>del(t.id)} title="Delete" style={{background:'none',border:'none',cursor:'pointer',color:'var(--red)',padding:4,borderRadius:6,flexShrink:0,display:'flex'}}>
+              <I name="trash-2" size={13}/>
+            </button>
           </div>
         ))}
-        {tasks.length === 0 && (
-          <div style={{ padding: '20px 0', textAlign: 'center', color: 'var(--text-tertiary)', fontSize: 13 }}>No tasks yet</div>
-        )}
+        {tasks.length===0&&<div style={{padding:'24px 0',textAlign:'center',color:'var(--text-tertiary)',fontSize:13}}>No tasks yet. Paste a list or add one above.</div>}
       </div>
+
+      {/* Bulk actions */}
+      {tasks.length>0&&(
+        <div style={{display:'flex',gap:8,marginTop:14,paddingTop:14,borderTop:'1px solid var(--border-light)'}}>
+          {done>0&&(
+            <button onClick={clearDone} style={{background:'var(--green-light)',color:'var(--green)',border:'none',borderRadius:8,padding:'6px 14px',fontSize:11,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:5}}>
+              <I name="check-check" size={12}/> Clear {done} Completed
+            </button>
+          )}
+          {!confirmClearAll?(
+            <button onClick={()=>setConfirmClearAll(true)} style={{background:'var(--red-light)',color:'var(--red)',border:'none',borderRadius:8,padding:'6px 14px',fontSize:11,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',gap:5}}>
+              <I name="trash" size={12}/> Delete All
+            </button>
+          ):(
+            <div style={{display:'flex',gap:6,alignItems:'center'}}>
+              <span style={{fontSize:11,color:'var(--red)',fontWeight:500}}>Delete all tasks?</span>
+              <button onClick={clearAll} style={{background:'var(--red)',color:'#fff',border:'none',borderRadius:6,padding:'4px 12px',fontSize:11,fontWeight:600,cursor:'pointer'}}>Yes</button>
+              <button onClick={()=>setConfirmClearAll(false)} style={{background:'var(--card)',color:'var(--text-secondary)',border:'1px solid var(--border)',borderRadius:6,padding:'4px 12px',fontSize:11,fontWeight:500,cursor:'pointer'}}>No</button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
-// --- Weekly Bar Chart ---
-function WeeklyChart() {
-  const { allData } = useSync();
-  const today = todayKey();
-  const [weekOffset, setWeekOffset] = useState(0);
+function WeekChart(){
+  const{all}=useSync();
+  const today=todayKey();
+  const[wo,setWo]=useState(0);
+  const ref=useMemo(()=>{const d=new Date();d.setDate(d.getDate()+wo*7);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;},[wo]);
+  const wk=weekDates(ref);
+  const dn=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const rows=wk.map((dk,i)=>{const d=all[dk]||{goal:8,focusSeconds:0};const a=hrs(d.focusSeconds);return{dk,day:dn[i],actual:a,goal:d.goal,met:a>=d.goal,has:!!all[dk]};});
+  const maxH=Math.max(1,...rows.map(r=>Math.max(r.actual,r.goal)));
+  const totH=rows.reduce((s,r)=>s+r.actual,0);
+  const metCnt=rows.filter(r=>r.has&&r.met).length;
 
-  const refDate = useMemo(() => {
-    const d = new Date(); d.setDate(d.getDate() + weekOffset * 7);
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  }, [weekOffset]);
-
-  const weekDates = getWeekDates(refDate);
-  const dayNames = ['M','T','W','T','F','S','S'];
-
-  const rows = weekDates.map((dk, i) => {
-    const d = allData[dk] || { goal: 8, focusSeconds: 0, tasks: [] };
-    const actual = hoursFromSeconds(d.focusSeconds);
-    return { dateKey: dk, day: dayNames[i], actual, goal: d.goal, achieved: actual >= d.goal, hasData: !!allData[dk] };
-  });
-
-  const maxHours = Math.max(1, ...rows.map(r => Math.max(r.actual, r.goal)));
-  const totalHours = rows.reduce((s, r) => s + r.actual, 0);
-  const daysAchieved = rows.filter(r => r.hasData && r.achieved).length;
-
-  return (
-    <div className="card" style={{ padding: '20px 24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Icon name="bar-chart-3" size={16} style={{ color: 'var(--accent)' }} />
-          <span style={{ fontSize: 14, fontWeight: 600 }}>This Week</span>
+  return(
+    <div className="card" style={{padding:'20px 24px'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <div style={{width:28,height:28,borderRadius:8,background:'var(--green-light)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+            <I name="bar-chart-3" size={14} color="var(--green)"/>
+          </div>
+          <span style={{fontSize:14,fontWeight:700}}>Weekly Focus</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <button onClick={() => setWeekOffset(w => w - 1)} className="btn" style={{ padding: '4px 6px', border: 'none' }}><Icon name="chevron-left" size={14} /></button>
-          <button onClick={() => setWeekOffset(0)} className="btn" style={{ padding: '4px 10px', fontSize: 11, border: 'none', color: 'var(--text-tertiary)' }}>This week</button>
-          <button onClick={() => setWeekOffset(w => w + 1)} className="btn" style={{ padding: '4px 6px', border: 'none' }}><Icon name="chevron-right" size={14} /></button>
+        <div style={{display:'flex',gap:4}}>
+          <button onClick={()=>setWo(w=>w-1)} style={{background:'var(--bg)',border:'1px solid var(--border)',borderRadius:8,width:28,height:28,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-secondary)'}}><I name="chevron-left" size={14}/></button>
+          <button onClick={()=>setWo(0)} style={{background:'var(--bg)',border:'1px solid var(--border)',borderRadius:8,padding:'0 10px',height:28,cursor:'pointer',fontSize:11,fontWeight:500,color:'var(--text-secondary)'}}>This week</button>
+          <button onClick={()=>setWo(w=>w+1)} style={{background:'var(--bg)',border:'1px solid var(--border)',borderRadius:8,width:28,height:28,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--text-secondary)'}}><I name="chevron-right" size={14}/></button>
         </div>
       </div>
 
-      {/* Stats row */}
-      <div style={{ display: 'flex', gap: 16, marginBottom: 20 }}>
-        <div>
-          <div style={{ fontSize: 11, color: 'var(--text-tertiary)', fontWeight: 500 }}>Total</div>
-          <div className="tabular" style={{ fontSize: 20, fontWeight: 700 }}>{totalHours.toFixed(1)}<span style={{ fontSize: 13, color: 'var(--text-tertiary)', fontWeight: 500 }}>h</span></div>
+      <div style={{display:'flex',gap:20,marginBottom:16}}>
+        <div style={{background:'var(--indigo-subtle)',borderRadius:10,padding:'10px 16px',flex:1}}>
+          <div style={{fontSize:10,fontWeight:600,color:'var(--text-tertiary)',letterSpacing:'0.06em'}}>TOTAL</div>
+          <div className="tn" style={{fontSize:22,fontWeight:800,color:'var(--text)'}}>{totH.toFixed(1)}<span style={{fontSize:12,fontWeight:500,color:'var(--text-tertiary)'}}>h</span></div>
         </div>
-        <div>
-          <div style={{ fontSize: 11, color: 'var(--text-tertiary)', fontWeight: 500 }}>Goals Met</div>
-          <div className="tabular" style={{ fontSize: 20, fontWeight: 700 }}>{daysAchieved}<span style={{ fontSize: 13, color: 'var(--text-tertiary)', fontWeight: 500 }}>/7</span></div>
+        <div style={{background:'var(--green-light)',borderRadius:10,padding:'10px 16px',flex:1}}>
+          <div style={{fontSize:10,fontWeight:600,color:'var(--text-tertiary)',letterSpacing:'0.06em'}}>GOALS MET</div>
+          <div className="tn" style={{fontSize:22,fontWeight:800,color:'var(--text)'}}>{metCnt}<span style={{fontSize:12,fontWeight:500,color:'var(--text-tertiary)'}}>/7</span></div>
         </div>
       </div>
 
-      {/* Bar chart */}
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 110 }}>
-        {rows.map((r, i) => {
-          const barH = r.hasData ? Math.max(4, (r.actual / maxHours) * 90) : 4;
-          const goalLineY = (r.goal / maxHours) * 90;
-          const isToday = r.dateKey === today;
-          return (
-            <div key={r.dateKey} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <div style={{ position: 'relative', width: '100%', height: 90, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-                <div style={{
-                  width: '70%', maxWidth: 32, height: barH, borderRadius: '4px 4px 2px 2px',
-                  background: !r.hasData ? 'var(--border-subtle)' : r.achieved ? 'var(--success)' : 'var(--accent)',
-                  opacity: !r.hasData ? 0.5 : isToday ? 1 : 0.7,
-                  transition: 'height 0.3s ease, background 0.2s'
-                }} />
-                {r.hasData && (
-                  <div style={{ position: 'absolute', bottom: goalLineY, left: '10%', right: '10%', height: 1, borderTop: '1.5px dashed var(--text-tertiary)', opacity: 0.25 }} />
-                )}
+      <div style={{display:'flex',alignItems:'flex-end',gap:6,height:100,padding:'0 4px'}}>
+        {rows.map(r=>{
+          const h=r.has?Math.max(4,(r.actual/maxH)*80):4;
+          const isToday=r.dk===today;
+          return(
+            <div key={r.dk} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:4}}>
+              <div style={{width:'100%',height:80,display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
+                <div style={{width:'65%',maxWidth:28,height:h,borderRadius:'6px 6px 3px 3px',background:!r.has?'var(--border-light)':r.met?'var(--green)':'var(--indigo)',opacity:!r.has?0.5:isToday?1:0.6,transition:'height 0.4s ease'}}/>
               </div>
-              <div style={{ fontSize: 11, fontWeight: isToday ? 700 : 500, color: isToday ? 'var(--accent)' : 'var(--text-tertiary)' }}>{r.day}</div>
-              {r.hasData && r.actual > 0 && (
-                <div className="tabular" style={{ fontSize: 10, color: 'var(--text-tertiary)', marginTop: -4 }}>{r.actual.toFixed(1)}</div>
-              )}
+              <div style={{fontSize:10,fontWeight:isToday?700:500,color:isToday?'var(--indigo)':'var(--text-tertiary)'}}>{r.day}</div>
+              {r.has&&r.actual>0&&<div className="tn" style={{fontSize:9,color:'var(--text-tertiary)',marginTop:-2}}>{r.actual.toFixed(1)}</div>}
             </div>
           );
         })}
@@ -619,144 +493,89 @@ function WeeklyChart() {
   );
 }
 
-// --- Daily History ---
-function DailyHistory() {
-  const { allData } = useSync();
-  const [selectedDate, setSelectedDate] = useState('');
-  const availableDates = Object.keys(allData).sort().reverse();
-  const dayData = selectedDate ? allData[selectedDate] : null;
+function History(){
+  const{all}=useSync();
+  const[sel,setSel]=useState('');
+  const dates=Object.keys(all).sort().reverse();
+  const d=sel?all[sel]:null;
 
-  if (availableDates.length === 0) {
-    return (
-      <div className="card" style={{ padding: '20px 24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-          <Icon name="calendar" size={16} style={{ color: 'var(--accent)' }} />
-          <span style={{ fontSize: 14, fontWeight: 600 }}>History</span>
+  return(
+    <div className="card" style={{padding:'20px 24px'}}>
+      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:14}}>
+        <div style={{width:28,height:28,borderRadius:8,background:'var(--indigo-light)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <I name="calendar-days" size={14} color="var(--indigo)"/>
         </div>
-        <div style={{ color: 'var(--text-tertiary)', fontSize: 13, textAlign: 'center', padding: '12px 0' }}>No history yet</div>
+        <span style={{fontSize:14,fontWeight:700}}>History</span>
       </div>
-    );
-  }
-
-  return (
-    <div className="card" style={{ padding: '20px 24px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-        <Icon name="calendar" size={16} style={{ color: 'var(--accent)' }} />
-        <span style={{ fontSize: 14, fontWeight: 600 }}>History</span>
-      </div>
-      <select value={selectedDate} onChange={e => setSelectedDate(e.target.value)}
-        style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: var_radius_xs, padding: '7px 10px', fontSize: 13, color: 'var(--text)', marginBottom: 14, width: '100%', cursor: 'pointer' }}>
-        <option value="">Select a date...</option>
-        {availableDates.map(d => <option key={d} value={d}>{formatDate(d)}{d === todayKey() ? ' (today)' : ''}</option>)}
-      </select>
-
-      {dayData && selectedDate && (
-        <div className="fade-in">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 14 }}>
-            {[
-              { label: 'Goal', value: `${dayData.goal}h` },
-              { label: 'Actual', value: `${hoursFromSeconds(dayData.focusSeconds).toFixed(1)}h` },
-              { label: 'Status', value: hoursFromSeconds(dayData.focusSeconds) >= dayData.goal ? 'Achieved' : 'Missed', color: hoursFromSeconds(dayData.focusSeconds) >= dayData.goal ? 'var(--success)' : 'var(--danger)' }
-            ].map((item, i) => (
-              <div key={i} style={{ background: 'var(--bg)', borderRadius: var_radius_xs, padding: 10, textAlign: 'center' }}>
-                <div style={{ fontSize: 11, color: 'var(--text-tertiary)', fontWeight: 500 }}>{item.label}</div>
-                <div className="tabular" style={{ fontSize: 16, fontWeight: 600, color: item.color || 'var(--text)', marginTop: 2 }}>{item.value}</div>
-              </div>
-            ))}
-          </div>
-
-          {dayData.tasks && dayData.tasks.length > 0 && (
-            <div>
-              <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginBottom: 6 }}>
-                Tasks: {dayData.tasks.filter(t=>t.done).length}/{dayData.tasks.length}
-              </div>
-              <div style={{ maxHeight: 160, overflowY: 'auto' }}>
-                {dayData.tasks.map((t, i) => (
-                  <div key={i} style={{ fontSize: 12, padding: '3px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ color: t.done ? 'var(--success)' : 'var(--text-tertiary)', fontSize: 11 }}>{t.done ? '✓' : '○'}</span>
-                    <span style={{ textDecoration: t.done ? 'line-through' : 'none', color: t.done ? 'var(--text-tertiary)' : 'var(--text)' }}>{t.text}</span>
+      {dates.length===0?<div style={{color:'var(--text-tertiary)',fontSize:13,textAlign:'center',padding:'16px 0'}}>No history yet</div>:(
+        <>
+          <select value={sel} onChange={e=>setSel(e.target.value)} style={{background:'var(--bg)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 12px',fontSize:13,color:'var(--text)',width:'100%',cursor:'pointer',marginBottom:14}}>
+            <option value="">Select a date...</option>
+            {dates.map(dk=><option key={dk} value={dk}>{fmtDate(dk)}{dk===todayKey()?' (today)':''}</option>)}
+          </select>
+          {d&&sel&&(
+            <div className="fade-up">
+              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8,marginBottom:12}}>
+                {[{l:'Goal',v:`${d.goal}h`},{l:'Actual',v:`${hrs(d.focusSeconds).toFixed(1)}h`},{l:'Status',v:hrs(d.focusSeconds)>=d.goal?'Achieved':'Missed',c:hrs(d.focusSeconds)>=d.goal?'var(--green)':'var(--red)'}].map((x,i)=>(
+                  <div key={i} style={{background:'var(--bg)',borderRadius:10,padding:10,textAlign:'center'}}>
+                    <div style={{fontSize:10,color:'var(--text-tertiary)',fontWeight:500}}>{x.l}</div>
+                    <div className="tn" style={{fontSize:16,fontWeight:700,color:x.c||'var(--text)',marginTop:2}}>{x.v}</div>
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-
-          {dayData.sessions && dayData.sessions.length > 0 && (
-            <div style={{ marginTop: 10 }}>
-              <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginBottom: 4 }}>Sessions</div>
-              {dayData.sessions.map((s, i) => (
-                <div key={i} className="tabular" style={{ fontSize: 12, padding: '2px 0', color: 'var(--text-secondary)' }}>
-                  #{i+1} — {formatTime(s.duration)} ({hoursFromSeconds(s.duration).toFixed(2)}h)
+              {d.tasks&&d.tasks.length>0&&(
+                <div style={{maxHeight:140,overflowY:'auto'}}>
+                  {d.tasks.map((t,i)=>(
+                    <div key={i} style={{fontSize:12,padding:'3px 0',display:'flex',alignItems:'center',gap:6}}>
+                      <span style={{color:t.done?'var(--green)':'var(--text-tertiary)',fontSize:11}}>{t.done?'✓':'○'}</span>
+                      <span style={{textDecoration:t.done?'line-through':'none',color:t.done?'var(--text-tertiary)':'var(--text)'}}>{t.text}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           )}
-        </div>
+        </>
       )}
     </div>
   );
 }
 
-// --- Data Manager ---
-function DataManager() {
-  const { allData, refreshAll } = useSync();
-  const fileRef = useRef(null);
-  const [showSettings, setShowSettings] = useState(false);
-  const [settings, setSettings] = useState(loadSettings);
+function DataSection(){
+  const{all,refresh}=useSync();
+  const fRef=useRef(null);
+  const[showS,setShowS]=useState(false);
+  const[st,setSt]=useState(loadSettings);
 
-  function exportData() {
-    const json = JSON.stringify(allData, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = `daily-focus-backup-${todayKey()}.json`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-  }
-  async function importData(e) {
-    const file = e.target.files?.[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      try {
-        const data = JSON.parse(ev.target.result);
-        if (typeof data === 'object' && data !== null) {
-          for (const [dk, dd] of Object.entries(data)) await db.upsertDay(dk, dd);
-          await refreshAll();
-        }
-      } catch {}
-    };
-    reader.readAsText(file);
-  }
-  function updateSetting(key, val) {
-    const next = { ...settings, [key]: val };
-    setSettings(next); saveSettings(next);
-  }
+  const exp=()=>{const j=JSON.stringify(all,null,2),b=new Blob([j],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`daily-focus-${todayKey()}.json`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);};
+  const imp=async e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=async ev=>{try{const d=JSON.parse(ev.target.result);if(typeof d==='object'&&d){for(const[dk,dd]of Object.entries(d))await db.upsert(dk,dd);await refresh();}}catch{}};r.readAsText(f);};
+  const upd=(k,v)=>{const n={...st,[k]:v};setSt(n);saveSettings(n);};
 
-  return (
-    <div className="card" style={{ padding: '16px 24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Icon name="database" size={15} style={{ color: 'var(--text-tertiary)' }} />
-          <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-secondary)' }}>Data</span>
+  return(
+    <div className="card" style={{padding:'16px 24px'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <I name="hard-drive" size={15} color="var(--text-tertiary)"/>
+          <span style={{fontSize:13,fontWeight:600,color:'var(--text-secondary)'}}>Data & Settings</span>
         </div>
-        <div style={{ display: 'flex', gap: 6 }}>
-          <button className="btn" onClick={exportData} style={{ fontSize: 12, padding: '5px 12px' }}><Icon name="download" size={13} /> Export</button>
-          <button className="btn" onClick={() => fileRef.current?.click()} style={{ fontSize: 12, padding: '5px 12px' }}><Icon name="upload" size={13} /> Import</button>
-          <button className="btn" onClick={() => setShowSettings(!showSettings)} style={{ fontSize: 12, padding: '5px 12px' }}><Icon name="settings" size={13} /></button>
-          <input ref={fileRef} type="file" accept=".json" onChange={importData} style={{ display: 'none' }} />
+        <div style={{display:'flex',gap:6}}>
+          <button onClick={exp} style={{background:'var(--bg)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 14px',fontSize:11,fontWeight:600,cursor:'pointer',color:'var(--text-secondary)',display:'flex',alignItems:'center',gap:5}}><I name="download" size={12}/>Export</button>
+          <button onClick={()=>fRef.current?.click()} style={{background:'var(--bg)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 14px',fontSize:11,fontWeight:600,cursor:'pointer',color:'var(--text-secondary)',display:'flex',alignItems:'center',gap:5}}><I name="upload" size={12}/>Import</button>
+          <button onClick={()=>setShowS(!showS)} style={{background:showS?'var(--indigo-light)':'var(--bg)',border:'1px solid var(--border)',borderRadius:8,padding:'6px 10px',cursor:'pointer',display:'flex',alignItems:'center',color:showS?'var(--indigo)':'var(--text-secondary)'}}><I name="settings" size={13}/></button>
+          <input ref={fRef} type="file" accept=".json" onChange={imp} style={{display:'none'}}/>
         </div>
       </div>
-      {showSettings && (
-        <div className="fade-in" style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 10 }}>Countdown Settings</div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <div style={{ flex: 1, minWidth: 140 }}>
-              <label style={{ fontSize: 11, color: 'var(--text-tertiary)', display: 'block', marginBottom: 4 }}>Label</label>
-              <input value={settings.gateLabel || 'GATE CS 2027'} onChange={e => updateSetting('gateLabel', e.target.value)}
-                style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: var_radius_xs, padding: '6px 10px', fontSize: 12, color: 'var(--text)', width: '100%' }} />
+      {showS&&(
+        <div className="fade-up" style={{marginTop:14,paddingTop:14,borderTop:'1px solid var(--border-light)'}}>
+          <div style={{fontSize:12,fontWeight:700,color:'var(--text-secondary)',marginBottom:10}}>Countdown Settings</div>
+          <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+            <div style={{flex:1,minWidth:140}}>
+              <label style={{fontSize:11,color:'var(--text-tertiary)',display:'block',marginBottom:4,fontWeight:500}}>Label</label>
+              <input value={st.gateLabel||'GATE CS 2027'} onChange={e=>upd('gateLabel',e.target.value)} style={{background:'var(--bg)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 12px',fontSize:12,color:'var(--text)',width:'100%'}}/>
             </div>
-            <div style={{ minWidth: 140 }}>
-              <label style={{ fontSize: 11, color: 'var(--text-tertiary)', display: 'block', marginBottom: 4 }}>Target Date</label>
-              <input type="date" value={settings.gateDate || '2027-02-06'} onChange={e => updateSetting('gateDate', e.target.value)}
-                style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: var_radius_xs, padding: '6px 10px', fontSize: 12, color: 'var(--text)', width: '100%' }} />
+            <div style={{minWidth:160}}>
+              <label style={{fontSize:11,color:'var(--text-tertiary)',display:'block',marginBottom:4,fontWeight:500}}>Target Date</label>
+              <input type="date" value={st.gateDate||'2027-02-06'} onChange={e=>upd('gateDate',e.target.value)} style={{background:'var(--bg)',border:'1px solid var(--border)',borderRadius:8,padding:'8px 12px',fontSize:12,color:'var(--text)',width:'100%'}}/>
             </div>
           </div>
         </div>
@@ -765,90 +584,59 @@ function DataManager() {
   );
 }
 
-// --- Sync Badge ---
-function SyncBadge() {
-  const { syncStatus } = useSync();
-  const cfg = { loading: { icon: 'loader', color: 'var(--text-tertiary)', label: 'Loading' }, syncing: { icon: 'refresh-cw', color: 'var(--accent)', label: 'Syncing' }, synced: { icon: 'cloud', color: 'var(--success)', label: 'Synced' }, offline: { icon: 'cloud-off', color: 'var(--danger)', label: 'Offline' } };
-  const c = cfg[syncStatus];
-  return (
-    <span className={syncStatus === 'syncing' ? 'sync-pulse' : ''} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: c.color, fontWeight: 500 }}>
-      <Icon name={c.icon} size={12} /> {c.label}
-    </span>
-  );
-}
+// --- App ---
+function App(){
+  const[theme,setTheme]=useState(()=>{try{return localStorage.getItem('df_theme')||'system';}catch{return'system';}});
+  const{all,update}=useSync();
+  const today=todayKey();
+  const day=all[today]||{goal:8,focusSeconds:0,tasks:[],sessions:[]};
 
-// --- Main App ---
-function App() {
-  const [theme, setTheme] = useState(() => { try { return localStorage.getItem('df_theme') || 'system'; } catch { return 'system'; } });
-  const { allData, updateDay } = useSync();
-  const today = todayKey();
-  const dayData = allData[today] || { goal: 8, focusSeconds: 0, tasks: [], sessions: [] };
-
-  useEffect(() => {
-    const id = setInterval(() => { if (todayKey() !== today) window.location.reload(); }, 30000);
-    return () => clearInterval(id);
-  }, [today]);
-
-  useEffect(() => {
-    if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-    else if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  useEffect(()=>{const id=setInterval(()=>{if(todayKey()!==today)window.location.reload();},30000);return()=>clearInterval(id);},[today]);
+  useEffect(()=>{
+    if(theme==='dark')document.documentElement.setAttribute('data-theme','dark');
+    else if(theme==='light')document.documentElement.setAttribute('data-theme','light');
     else document.documentElement.removeAttribute('data-theme');
-    try { localStorage.setItem('df_theme', theme); } catch {}
-  }, [theme]);
+    try{localStorage.setItem('df_theme',theme);}catch{}
+  },[theme]);
 
-  function handleGoalChange(g) { updateDay(today, { ...dayData, goal: g }); }
-  function handleSession(sec) { updateDay(today, { ...dayData, focusSeconds: dayData.focusSeconds + sec, sessions: [...(dayData.sessions||[]), { duration: sec, timestamp: Date.now() }] }); }
-  function handleTasks(tasks) { updateDay(today, { ...dayData, tasks }); }
+  const setGoal=g=>update(today,{...day,goal:g});
+  const addSession=sec=>update(today,{...day,focusSeconds:day.focusSeconds+sec,sessions:[...(day.sessions||[]),{duration:sec,timestamp:Date.now()}]});
+  const setTasks=tasks=>update(today,{...day,tasks});
 
-  const nextTheme = theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark';
-  const themeIcon = theme === 'dark' ? 'moon' : theme === 'light' ? 'sun' : 'monitor';
-
-  return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
-      {/* Header */}
-      <header style={{ borderBottom: '1px solid var(--border)', padding: '0 32px', height: 52, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--bg-card)', position: 'sticky', top: 0, zIndex: 10, boxShadow: 'var(--shadow-sm)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)' }} />
-          <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>Daily Focus</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <SyncBadge />
-          <button onClick={() => setTheme(nextTheme)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-tertiary)', padding: 4, borderRadius: 6, display: 'flex' }} title={`Theme: ${theme}`}>
-            <Icon name={themeIcon} size={16} />
-          </button>
-        </div>
-      </header>
-
-      {/* Content */}
-      <main style={{ maxWidth: 960, margin: '0 auto', padding: '24px 24px 64px' }}>
-        {/* Top row: Goal + Countdown */}
-        <div className="desktop-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 16, marginBottom: 16 }}>
-          <GoalBar goal={dayData.goal} focusSeconds={dayData.focusSeconds} onGoalChange={handleGoalChange} />
-          <GateCountdown />
+  return(
+    <div style={{minHeight:'100vh',background:'var(--bg)'}}>
+      <Header theme={theme} setTheme={setTheme}/>
+      <main style={{maxWidth:1040,margin:'0 auto',padding:'24px 24px 64px'}}>
+        {/* Row 1: Goal + Countdown */}
+        <div className="grid-2" style={{display:'grid',gridTemplateColumns:'1fr 360px',gap:16,marginBottom:16}}>
+          <GoalCard goal={day.goal} focusSec={day.focusSeconds} onGoalChange={setGoal}/>
+          <Countdown/>
         </div>
 
-        {/* Timer */}
-        <div style={{ marginBottom: 16 }}>
-          <FocusTimer onSessionComplete={handleSession} />
+        {/* Row 2: Timer */}
+        <div style={{marginBottom:16}}>
+          <Timer onSession={addSession} focusSec={day.focusSeconds} goal={day.goal}/>
         </div>
 
-        {/* Tasks + Sidebar */}
-        <div className="desktop-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 16, marginBottom: 16 }}>
-          <TaskList tasks={dayData.tasks || []} onUpdate={handleTasks} />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <WeeklyChart />
-            <DailyHistory />
-          </div>
+        {/* Row 3: Tasks */}
+        <div style={{marginBottom:16}}>
+          <Tasks tasks={day.tasks||[]} onUpdate={setTasks}/>
+        </div>
+
+        {/* Row 4: Weekly + History */}
+        <div className="grid-2" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:16}}>
+          <WeekChart/>
+          <History/>
         </div>
 
         {/* Data */}
-        <DataManager />
+        <DataSection/>
       </main>
     </div>
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<SyncProvider><App /></SyncProvider>);
+ReactDOM.createRoot(document.getElementById('root')).render(<SyncProvider><App/></SyncProvider>);
 </script>
 </body>
 </html>
