@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Daily Focus</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.2/babel.min.js"></script>
@@ -93,8 +94,18 @@ button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .fade-up { animation: fadeUp 0.25s ease-out; }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse-ring { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+.ring-pulse svg circle:nth-child(2) { animation: pulse-ring 2s ease-in-out infinite; }
 
 @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr !important; } }
+@media (max-width: 600px) {
+  header { padding: 0 16px !important; }
+  main { padding: 16px 12px 48px !important; }
+  .timer-digits { font-size: 48px !important; }
+}
+.task-row { transition: background 0.12s, opacity 0.3s, transform 0.2s; }
+.task-row.completing { opacity: 0.6; transform: scale(0.98); }
+.task-row:hover .drag-handle { opacity: 0.6 !important; }
 </style>
 </head>
 <body>
@@ -219,6 +230,7 @@ function Countdown(){
   const t=new Date(target+'T00:00:00'), diff=t.getTime()-now;
   if(diff<=0) return null;
   const days=Math.floor(diff/86400000);
+  const hrsLeft=Math.floor((diff%86400000)/3600000);
   const tgt=t.toLocaleDateString('en-US',{day:'2-digit',month:'long',year:'numeric'}).toUpperCase();
   return(
     <div className="card" style={{padding:'20px 24px',background:'linear-gradient(135deg, var(--indigo-light), var(--indigo-subtle))',border:'1px solid var(--border-light)'}}>
@@ -231,16 +243,27 @@ function Countdown(){
           <div style={{fontSize:10,color:'var(--text-tertiary)',letterSpacing:'0.04em'}}>{tgt}</div>
         </div>
         <div style={{textAlign:'right'}}>
-          <div className="tn" style={{fontSize:28,fontWeight:800,color:'var(--indigo)',lineHeight:1}}>{days}</div>
-          <div style={{fontSize:10,fontWeight:600,color:'var(--text-secondary)',letterSpacing:'0.06em'}}>DAYS TO GO</div>
+          <div className="tn" style={{fontSize:28,fontWeight:800,color:'var(--indigo)',lineHeight:1}}>{days}<span style={{fontSize:14,fontWeight:600,color:'var(--text-tertiary)'}}> d {hrsLeft}h</span></div>
+          <div style={{fontSize:10,fontWeight:600,color:'var(--text-secondary)',letterSpacing:'0.06em'}}>REMAINING</div>
         </div>
       </div>
     </div>
   );
 }
 
-function GoalCard({goal,focusSec,onGoalChange}){
+function GoalCard({goal,focusSec,onGoalChange,allData}){
   const h=hrs(focusSec), pct=Math.min(100,(h/goal)*100), done=h>=goal;
+  const streak=useMemo(()=>{
+    let count=0;const d=new Date();
+    if(!done)d.setDate(d.getDate()-1);
+    for(let i=0;i<365;i++){
+      const dk=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const dd=allData[dk];
+      if(dd&&hrs(dd.focusSeconds)>=dd.goal)count++;else break;
+      d.setDate(d.getDate()-1);
+    }
+    return count;
+  },[allData,done]);
   return(
     <div className="card" style={{padding:'24px'}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:18}}>
@@ -258,15 +281,18 @@ function GoalCard({goal,focusSec,onGoalChange}){
       <div style={{background:'var(--indigo-subtle)',borderRadius:8,height:10,overflow:'hidden'}}>
         <div style={{width:`${pct}%`,height:'100%',borderRadius:8,background:done?'var(--green)':'var(--indigo)',transition:'width 0.5s ease',boxShadow:pct>5?`0 0 8px ${done?'rgba(72,168,134,0.4)':'rgba(113,101,216,0.4)'}`:undefined}}/>
       </div>
-      <div className="tn" style={{display:'flex',justifyContent:'space-between',marginTop:8,fontSize:12,fontWeight:500,color:'var(--text-tertiary)'}}>
+      <div className="tn" style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:8,fontSize:12,fontWeight:500,color:'var(--text-tertiary)'}}>
         <span>{done?'Goal achieved':''+Math.max(0,goal-h).toFixed(1)+'h remaining'}</span>
-        <span style={{color:done?'var(--green)':'var(--indigo)',fontWeight:600}}>{Math.round(pct)}%</span>
+        <div style={{display:'flex',alignItems:'center',gap:12}}>
+          {streak>0&&<span style={{display:'flex',alignItems:'center',gap:3,color:'var(--green)',fontWeight:600,fontSize:11}}><I name="flame" size={12}/>{streak} day streak</span>}
+          <span style={{color:done?'var(--green)':'var(--indigo)',fontWeight:600}}>{Math.round(pct)}%</span>
+        </div>
       </div>
     </div>
   );
 }
 
-function Timer({onSession,focusSec,goal}){
+function Timer({onSession,focusSec,goal,sessions}){
   const[elapsed,setElapsed]=useState(0);
   const[st,setSt]=useState('idle');
   const iRef=useRef(), sRef=useRef(), aRef=useRef(0);
@@ -292,6 +318,24 @@ function Timer({onSession,focusSec,goal}){
   const stop=()=>{if(st==='running')aRef.current+=Math.floor((Date.now()-sRef.current)/1000);if(aRef.current>0)onSession(aRef.current);aRef.current=0;setElapsed(0);setSt('idle');clearTimerState();};
   const reset=()=>{aRef.current=0;setElapsed(0);if(st==='running'){sRef.current=Date.now();saveTimerState({status:'running',startTime:sRef.current,accumulated:0,date:todayKey()});}else{setSt('idle');clearTimerState();}};
 
+  useEffect(()=>{
+    if(st==='running') document.title=`${fmtTime(elapsed)} — Daily Focus`;
+    else if(st==='paused') document.title=`⏸ ${fmtTime(elapsed)} — Daily Focus`;
+    else document.title='Daily Focus';
+    return()=>{document.title='Daily Focus';};
+  },[elapsed,st]);
+
+  useEffect(()=>{
+    const handler=e=>{
+      if(e.code==='Space'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){
+        e.preventDefault();
+        if(st==='idle')start(); else if(st==='running')pause(); else if(st==='paused')resume();
+      }
+    };
+    window.addEventListener('keydown',handler);
+    return()=>window.removeEventListener('keydown',handler);
+  },[st]);
+
   const totalH=hrs(focusSec), pct=Math.min(100,(totalH/goal)*100);
   const active=st!=='idle';
   const timerCol=st==='running'?'var(--indigo)':st==='paused'?'var(--text-tertiary)':'var(--text)';
@@ -306,7 +350,7 @@ function Timer({onSession,focusSec,goal}){
     <div className="card" style={{padding:'32px 24px',background:'linear-gradient(180deg, var(--card) 0%, var(--indigo-subtle) 100%)',textAlign:'center',position:'relative',overflow:'hidden'}}>
       <div style={{position:'absolute',top:-60,right:-60,width:200,height:200,borderRadius:'50%',background:'var(--indigo)',opacity:0.03}}/>
       <div style={{display:'flex',justifyContent:'center',marginBottom:8}}>
-        <div style={{position:'relative',display:'inline-flex',alignItems:'center',justifyContent:'center'}}>
+        <div className={st==='running'?'ring-pulse':''} style={{position:'relative',display:'inline-flex',alignItems:'center',justifyContent:'center'}}>
           <Ring pct={pct} size={160} stroke={6} color={totalH>=goal?'var(--green)':'var(--indigo)'}/>
           <div style={{position:'absolute',textAlign:'center'}}>
             <div className="tn" style={{fontSize:13,fontWeight:600,color:totalH>=goal?'var(--green)':'var(--indigo)'}}>{totalH.toFixed(1)}h</div>
@@ -317,7 +361,7 @@ function Timer({onSession,focusSec,goal}){
       <div style={{fontSize:11,fontWeight:600,letterSpacing:'0.1em',color:'var(--text-tertiary)',textTransform:'uppercase',marginBottom:8}}>
         {st==='running'?'Focusing...':st==='paused'?'Paused':'Ready to Focus'}
       </div>
-      <div className="tn" style={{fontSize:72,fontWeight:800,color:timerCol,lineHeight:1,letterSpacing:'-0.03em',marginBottom:24,transition:'color 0.2s',fontFamily:"'Inter',ui-monospace,monospace"}}>
+      <div className="tn timer-digits" style={{fontSize:72,fontWeight:800,color:timerCol,lineHeight:1,letterSpacing:'-0.03em',marginBottom:24,transition:'color 0.2s',fontFamily:"'Inter',ui-monospace,monospace"}}>
         {fmtTime(elapsed)}
       </div>
       <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
@@ -325,6 +369,10 @@ function Timer({onSession,focusSec,goal}){
         {st==='running'&&btn(pause,'pause','Pause','default')}
         {st==='paused'&&btn(resume,'play','Resume','primary')}
         {active&&<>{btn(stop,'square','Stop','danger')}{btn(reset,'rotate-ccw','Reset','ghost')}</>}
+      </div>
+      <div style={{marginTop:14,fontSize:11,color:'var(--text-tertiary)',display:'flex',justifyContent:'center',gap:16}}>
+        {sessions&&sessions.length>0&&<span><I name="zap" size={10} style={{marginRight:3}}/>{sessions.length} session{sessions.length!==1?'s':''} today</span>}
+        <span style={{opacity:0.6}}>Press Space to {st==='idle'?'start':st==='running'?'pause':'resume'}</span>
       </div>
     </div>
   );
@@ -340,7 +388,8 @@ function Tasks({tasks,onUpdate}){
 
   const done=tasks.filter(t=>t.done).length, pending=tasks.length-done;
 
-  const addPaste=()=>{if(!paste.trim())return;const ls=paste.split('\n').map(l=>l.trim()).filter(l=>l);onUpdate([...tasks,...ls.map(t=>({id:uid(),text:t,done:false}))]);setPaste('');};
+  const cleanLine=l=>{let t=l.trim();t=t.replace(/^[-*•]\s+/,'').replace(/^\d+[.)]\s+/,'');t=t.replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1');return t;};
+  const addPaste=()=>{if(!paste.trim())return;const ls=paste.split('\n').map(cleanLine).filter(l=>l);onUpdate([...tasks,...ls.map(t=>({id:uid(),text:t,done:false}))]);setPaste('');};
   const addOne=()=>{if(!newT.trim())return;onUpdate([...tasks,{id:uid(),text:newT.trim(),done:false}]);setNewT('');};
   const toggle=id=>onUpdate(tasks.map(t=>t.id===id?{...t,done:!t.done}:t));
   const del=id=>onUpdate(tasks.filter(t=>t.id!==id));
@@ -389,9 +438,9 @@ function Tasks({tasks,onUpdate}){
       <div style={{display:'flex',flexDirection:'column',gap:2}}>
         {tasks.map((t,idx)=>(
           <div key={t.id} draggable onDragStart={()=>dragStart(idx)} onDragOver={e=>dragOver(e,idx)} onDrop={drop}
-            className="fade-up" style={{display:'flex',alignItems:'center',gap:8,padding:'8px 10px',borderRadius:10,transition:'background 0.12s',cursor:'grab',background:t.done?'var(--indigo-subtle)':'transparent'}}
+            className="fade-up task-row" style={{display:'flex',alignItems:'center',gap:8,padding:'8px 10px',borderRadius:10,cursor:'grab',background:t.done?'var(--indigo-subtle)':'transparent'}}
             onMouseEnter={e=>{if(!t.done)e.currentTarget.style.background='var(--bg)';}} onMouseLeave={e=>{e.currentTarget.style.background=t.done?'var(--indigo-subtle)':'transparent';}}>
-            <I name="grip-vertical" size={12} color="var(--text-tertiary)" style={{opacity:0.3,cursor:'grab',flexShrink:0}}/>
+            <I name="grip-vertical" size={12} color="var(--text-tertiary)" style={{opacity:0.15,cursor:'grab',flexShrink:0}} className="drag-handle"/>
             <input type="checkbox" checked={t.done} onChange={()=>toggle(t.id)} style={{width:16,height:16,cursor:'pointer',accentColor:'var(--indigo)',flexShrink:0}}/>
             {editing===t.id?(
               <input value={editTxt} onChange={e=>setEditTxt(e.target.value)} onBlur={saveEdit} onKeyDown={e=>e.key==='Enter'&&saveEdit()} autoFocus
@@ -497,8 +546,8 @@ function WeekChart(){
 
 function History(){
   const{all}=useSync();
-  const[sel,setSel]=useState('');
   const dates=Object.keys(all).sort().reverse();
+  const[sel,setSel]=useState(()=>{const t=todayKey();return dates.includes(t)?t:(dates[0]||'');});
   const d=sel?all[sel]:null;
 
   return(
@@ -594,6 +643,7 @@ function App(){
   const day=all[today]||{goal:8,focusSeconds:0,tasks:[],sessions:[]};
 
   useEffect(()=>{const id=setInterval(()=>{if(todayKey()!==today)window.location.reload();},30000);return()=>clearInterval(id);},[today]);
+  useEffect(()=>{const p=Math.round(Math.min(100,(hrs(day.focusSeconds)/day.goal)*100));if(p>0&&!document.title.includes('—'))document.title=`${p}% — Daily Focus`;},[day.focusSeconds,day.goal]);
   useEffect(()=>{
     if(theme==='dark')document.documentElement.setAttribute('data-theme','dark');
     else if(theme==='light')document.documentElement.setAttribute('data-theme','light');
@@ -611,13 +661,13 @@ function App(){
       <main style={{maxWidth:1040,margin:'0 auto',padding:'24px 24px 64px'}}>
         {/* Row 1: Goal + Countdown */}
         <div className="grid-2" style={{display:'grid',gridTemplateColumns:'1fr 360px',gap:16,marginBottom:16}}>
-          <GoalCard goal={day.goal} focusSec={day.focusSeconds} onGoalChange={setGoal}/>
+          <GoalCard goal={day.goal} focusSec={day.focusSeconds} onGoalChange={setGoal} allData={all}/>
           <Countdown/>
         </div>
 
         {/* Row 2: Timer */}
         <div style={{marginBottom:16}}>
-          <Timer onSession={addSession} focusSec={day.focusSeconds} goal={day.goal}/>
+          <Timer onSession={addSession} focusSec={day.focusSeconds} goal={day.goal} sessions={day.sessions||[]}/>
         </div>
 
         {/* Row 3: Tasks */}
